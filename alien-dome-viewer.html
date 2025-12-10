@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ALIEN WORLD - Dome Command Center</title>
+    <meta name="description" content="Futuristic dome visualization for Alien World video feeds">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;900&family=Share+Tech+Mono&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0a0c10;
+            --bg-panel: #0d1117;
+            --accent-cyan: #00d4ff;
+            --accent-blue: #0066cc;
+            --grid-line: rgba(0, 212, 255, 0.08);
+            --border-dim: rgba(0, 212, 255, 0.25);
+            --border-bright: rgba(0, 212, 255, 0.6);
+            --text-primary: #c0d0e0;
+            --text-label: #5090c0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            font-family: 'Share Tech Mono', monospace;
+            min-height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Grid Background */
+        .grid-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image:
+                linear-gradient(var(--grid-line) 1px, transparent 1px),
+                linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+            background-size: 30px 30px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Main Container */
+        .dome-container {
+            position: relative;
+            width: 100%;
+            max-width: 1400px;
+            height: 85vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            padding: 20px;
+            z-index: 1;
+        }
+
+        /* Dome Structure */
+        .dome {
+            position: relative;
+            width: 100%;
+            max-width: 1200px;
+            aspect-ratio: 16/9;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+        }
+
+        /* Hexagonal Grid Container */
+        .hex-grid {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            perspective: 1000px;
+        }
+
+        /* Dome rows - creates the curved effect */
+        .dome-row {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: -15px;
+            transform-style: preserve-3d;
+        }
+
+        .dome-row:nth-child(1) {
+            transform: translateZ(-80px) scale(0.75);
+        }
+
+        .dome-row:nth-child(2) {
+            transform: translateZ(-50px) scale(0.85);
+        }
+
+        .dome-row:nth-child(3) {
+            transform: translateZ(-20px) scale(0.92);
+        }
+
+        .dome-row:nth-child(4) {
+            transform: translateZ(0) scale(1);
+        }
+
+        .dome-row:nth-child(5) {
+            transform: translateZ(10px) scale(1.02);
+        }
+
+        /* Hexagonal Cell */
+        .hex-cell {
+            position: relative;
+            width: 140px;
+            height: 160px;
+            clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+            background: var(--bg-panel);
+            border: none;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            overflow: hidden;
+        }
+
+        .hex-cell::before {
+            content: '';
+            position: absolute;
+            inset: 2px;
+            clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.05) 0%, transparent 50%);
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .hex-cell::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+            border: 2px solid var(--border-dim);
+            background: transparent;
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        .hex-cell:hover::after {
+            border-color: var(--border-bright);
+            box-shadow: 0 0 30px rgba(0, 212, 255, 0.3);
+        }
+
+        .hex-cell video {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 120%;
+            height: 120%;
+            object-fit: cover;
+            opacity: 0.9;
+        }
+
+        .hex-cell:hover video {
+            opacity: 1;
+        }
+
+        /* Cell Label */
+        .cell-label {
+            position: absolute;
+            top: 15%;
+            left: 50%;
+            transform: translateX(-50%);
+            font-family: 'Orbitron', monospace;
+            font-size: 0.55rem;
+            color: var(--text-label);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            white-space: nowrap;
+            z-index: 3;
+            text-shadow: 0 0 10px rgba(0, 212, 255, 0.5);
+        }
+
+        /* Play Button */
+        .play-btn {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 30px;
+            height: 30px;
+            border: 1px solid var(--border-dim);
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 4;
+            transition: all 0.3s ease;
+        }
+
+        .play-btn::after {
+            content: '▶';
+            font-size: 10px;
+            color: var(--text-label);
+        }
+
+        .hex-cell:hover .play-btn {
+            border-color: var(--border-bright);
+            background: rgba(0, 212, 255, 0.2);
+        }
+
+        .hex-cell.playing .play-btn::after {
+            content: '⏸';
+        }
+
+        /* Progress Bar */
+        .progress-bar {
+            position: absolute;
+            bottom: 20%;
+            left: 20%;
+            width: 60%;
+            height: 3px;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 4;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: var(--accent-cyan);
+            transition: width 0.5s linear;
+        }
+
+        /* Control Panel */
+        .control-panel {
+            position: relative;
+            display: flex;
+            gap: 0;
+            margin-top: 30px;
+            z-index: 10;
+        }
+
+        .control-btn {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-dim);
+            color: var(--text-label);
+            padding: 12px 25px;
+            font-family: 'Orbitron', monospace;
+            font-size: 0.7rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .control-btn:hover,
+        .control-btn.active {
+            background: rgba(0, 212, 255, 0.1);
+            border-color: var(--border-bright);
+            color: var(--accent-cyan);
+        }
+
+        /* Connection Lines */
+        .connection-line {
+            position: absolute;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--border-dim), transparent);
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 40%;
+        }
+
+        .connection-vertical {
+            position: absolute;
+            width: 2px;
+            height: 30px;
+            background: var(--border-dim);
+            bottom: 70px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        /* Frame outline */
+        .dome-frame {
+            position: absolute;
+            inset: 0;
+            border: 1px solid var(--border-dim);
+            border-radius: 50% 50% 0 0 / 30% 30% 0 0;
+            pointer-events: none;
+        }
+
+        /* Status Display */
+        .status-bar {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-family: 'Orbitron', monospace;
+            font-size: 0.7rem;
+            color: var(--text-label);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            z-index: 100;
+        }
+
+        .status-bar span {
+            color: var(--accent-cyan);
+        }
+
+        /* Corner Decorations */
+        .corner-deco {
+            position: fixed;
+            width: 60px;
+            height: 60px;
+            border: 1px solid var(--border-dim);
+            z-index: 50;
+        }
+
+        .corner-deco.tl {
+            top: 20px;
+            left: 20px;
+            border-right: none;
+            border-bottom: none;
+        }
+
+        .corner-deco.tr {
+            top: 20px;
+            right: 20px;
+            border-left: none;
+            border-bottom: none;
+        }
+
+        .corner-deco.bl {
+            bottom: 20px;
+            left: 20px;
+            border-right: none;
+            border-top: none;
+        }
+
+        .corner-deco.br {
+            bottom: 20px;
+            right: 20px;
+            border-left: none;
+            border-top: none;
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .hex-cell {
+                width: 100px;
+                height: 115px;
+            }
+
+            .cell-label {
+                font-size: 0.45rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .hex-cell {
+                width: 70px;
+                height: 80px;
+            }
+
+            .dome-row {
+                gap: 4px;
+                margin-bottom: -10px;
+            }
+
+            .cell-label {
+                display: none;
+            }
+
+            .play-btn {
+                width: 20px;
+                height: 20px;
+            }
+
+            .play-btn::after {
+                font-size: 6px;
+            }
+
+            .control-btn {
+                padding: 8px 12px;
+                font-size: 0.55rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="grid-bg"></div>
+
+    <div class="corner-deco tl"></div>
+    <div class="corner-deco tr"></div>
+    <div class="corner-deco bl"></div>
+    <div class="corner-deco br"></div>
+
+    <div class="status-bar">
+        ALIEN WORLD COMMAND CENTER — <span id="activeCount">0</span> FEEDS ACTIVE
+    </div>
+
+    <div class="dome-container">
+        <div class="dome">
+            <div class="hex-grid" id="hexGrid">
+                <!-- Dome rows will be generated -->
+            </div>
+        </div>
+
+        <div class="connection-vertical"></div>
+        <div class="connection-line"></div>
+
+        <div class="control-panel">
+            <button class="control-btn" id="sourceSelect">SOURCE SELECT</button>
+            <button class="control-btn active" id="gridLayout">GRID LAYOUT</button>
+            <button class="control-btn" id="eyeTracking">EYE TRACKING</button>
+        </div>
+    </div>
+
+    <script>
+        // Cell labels for the dome
+        const cellLabels = [
+            // Row 1 (top, smallest)
+            ['VIDEO CH. 01', 'LIVE FEED A', 'VIDEO CH. 02'],
+            // Row 2
+            ['VIDEO CH. 03', 'ARCHIVE A', 'LIVE FEED B', 'VIDEO CH. 04'],
+            // Row 3
+            ['VIDEO CH. 05', 'LIVE FEED C', 'ARCHIVE B', 'LIVE FEED D', 'VIDEO CH. 06'],
+            // Row 4
+            ['SYSTEM STATUS', 'VIDEO CH. 07', 'ARCHIVE C', 'VIDEO CH. 08', 'ARCHIVE D', 'SYSTEM STATUS'],
+            // Row 5 (bottom, largest)
+            ['VIDEO CH. 09', 'LIVE FEED E', 'ARCHIVE E', 'LIVE FEED F', 'ARCHIVE F', 'VIDEO CH. 10', 'VIDEO CH. 11']
+        ];
+
+        // DOM Elements
+        const hexGrid = document.getElementById('hexGrid');
+        const activeCountEl = document.getElementById('activeCount');
+
+        let videos = [];
+        let videoIndex = 0;
+
+        // Generate dome structure
+        function generateDome() {
+            cellLabels.forEach((rowLabels, rowIdx) => {
+                const row = document.createElement('div');
+                row.className = 'dome-row';
+
+                rowLabels.forEach((label, cellIdx) => {
+                    const cell = document.createElement('div');
+                    cell.className = 'hex-cell';
+                    cell.dataset.index = videoIndex;
+
+                    // Video element
+                    const video = document.createElement('video');
+                    const padded = String(videoIndex + 1).padStart(2, '0');
+                    video.src = `rotated/ALIEN WORLD-${padded}.mp4`;
+                    video.loop = true;
+                    video.muted = true;
+                    video.playsInline = true;
+                    video.preload = 'metadata';
+
+                    // Label
+                    const labelEl = document.createElement('div');
+                    labelEl.className = 'cell-label';
+                    labelEl.textContent = label;
+
+                    // Play button
+                    const playBtn = document.createElement('div');
+                    playBtn.className = 'play-btn';
+
+                    // Progress bar
+                    const progressBar = document.createElement('div');
+                    progressBar.className = 'progress-bar';
+                    const progressFill = document.createElement('div');
+                    progressFill.className = 'progress-fill';
+                    progressBar.appendChild(progressFill);
+
+                    cell.appendChild(video);
+                    cell.appendChild(labelEl);
+                    cell.appendChild(playBtn);
+                    cell.appendChild(progressBar);
+
+                    // Click handler
+                    cell.addEventListener('click', () => toggleVideo(cell, video, progressFill));
+
+                    // Update progress
+                    video.addEventListener('timeupdate', () => {
+                        if (video.duration) {
+                            const percent = (video.currentTime / video.duration) * 100;
+                            progressFill.style.width = percent + '%';
+                        }
+                    });
+
+                    row.appendChild(cell);
+                    videos.push({ cell, video, progressFill });
+                    videoIndex++;
+                });
+
+                hexGrid.appendChild(row);
+            });
+        }
+
+        // Toggle individual video
+        function toggleVideo(cell, video, progressFill) {
+            if (video.paused) {
+                video.play();
+                cell.classList.add('playing');
+            } else {
+                video.pause();
+                cell.classList.remove('playing');
+            }
+            updateActiveCount();
+        }
+
+        // Update active feed count
+        function updateActiveCount() {
+            const active = videos.filter(v => !v.video.paused).length;
+            activeCountEl.textContent = active;
+        }
+
+        // Control panel handlers
+        document.getElementById('sourceSelect').addEventListener('click', function () {
+            // Play all videos
+            videos.forEach(v => {
+                v.video.play();
+                v.cell.classList.add('playing');
+            });
+            updateActiveCount();
+        });
+
+        document.getElementById('gridLayout').addEventListener('click', function () {
+            // Pause all videos
+            videos.forEach(v => {
+                v.video.pause();
+                v.cell.classList.remove('playing');
+            });
+            updateActiveCount();
+        });
+
+        document.getElementById('eyeTracking').addEventListener('click', function () {
+            // Random play pattern
+            videos.forEach(v => {
+                if (Math.random() > 0.5) {
+                    v.video.play();
+                    v.cell.classList.add('playing');
+                } else {
+                    v.video.pause();
+                    v.cell.classList.remove('playing');
+                }
+            });
+            updateActiveCount();
+        });
+
+        // Initialize
+        generateDome();
+    </script>
+</body>
+
+</html>

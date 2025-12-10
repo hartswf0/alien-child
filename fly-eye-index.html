@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FLY EYE // 641 Viewers</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Share+Tech+Mono&display=swap');
+
+        :root {
+            --warm: #ff8c69;
+            --warm-dim: #d4725a;
+            --rose: #e0bfb8;
+            --deep-bg: #0a0505;
+            --text: #e8dcd8;
+            --text-dim: #8a7a76;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--deep-bg);
+            color: var(--text);
+            font-family: 'Cormorant Garamond', serif;
+            min-height: 100vh;
+            line-height: 1.7;
+        }
+
+        /* Header */
+        header {
+            padding: 4rem 2rem 2rem;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 140, 105, 0.1);
+        }
+
+        h1 {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 2.5rem;
+            font-weight: 400;
+            letter-spacing: 0.3em;
+            color: var(--warm);
+            text-shadow: 0 0 40px rgba(255, 140, 105, 0.3);
+        }
+
+        .subtitle {
+            font-style: italic;
+            font-size: 1.2rem;
+            color: var(--rose);
+            margin-top: 0.5rem;
+            opacity: 0.8;
+        }
+
+        .count {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.8rem;
+            color: var(--text-dim);
+            margin-top: 1rem;
+            letter-spacing: 0.2em;
+        }
+
+        /* Navigation */
+        nav {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            padding: 1.5rem;
+            background: rgba(255, 140, 105, 0.02);
+            border-bottom: 1px solid rgba(255, 140, 105, 0.1);
+        }
+
+        nav button {
+            background: none;
+            border: none;
+            color: var(--text-dim);
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.75rem;
+            letter-spacing: 0.15em;
+            cursor: pointer;
+            padding: 0.5rem 1rem;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+        }
+
+        nav button:hover {
+            color: var(--warm);
+            text-shadow: 0 0 15px var(--warm);
+        }
+
+        nav button.active {
+            color: var(--warm);
+            border-bottom: 1px solid var(--warm);
+        }
+
+        /* Grid of Viewers */
+        .viewers-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            padding: 3rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .viewer-card {
+            background: linear-gradient(145deg, rgba(255, 140, 105, 0.03), rgba(0, 0, 0, 0.3));
+            border: 1px solid rgba(255, 140, 105, 0.1);
+            border-radius: 4px;
+            padding: 2rem;
+            transition: all 0.4s ease;
+            cursor: pointer;
+            text-decoration: none;
+            color: inherit;
+            display: block;
+        }
+
+        .viewer-card:hover {
+            border-color: rgba(255, 140, 105, 0.4);
+            background: linear-gradient(145deg, rgba(255, 140, 105, 0.08), rgba(0, 0, 0, 0.4));
+            transform: translateY(-4px);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+        }
+
+        .viewer-card h3 {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 1rem;
+            font-weight: 400;
+            color: var(--warm);
+            margin-bottom: 0.5rem;
+            letter-spacing: 0.1em;
+        }
+
+        .viewer-card .description {
+            font-size: 0.95rem;
+            color: var(--text-dim);
+            font-style: italic;
+        }
+
+        .viewer-card .tag {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.65rem;
+            color: var(--warm-dim);
+            margin-top: 1rem;
+            letter-spacing: 0.1em;
+            opacity: 0.6;
+        }
+
+        /* About Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+            overflow-y: auto;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .modal-content {
+            max-width: 800px;
+            margin: 4rem auto;
+            padding: 3rem;
+            background: linear-gradient(180deg, rgba(20, 10, 10, 0.95), rgba(5, 2, 2, 0.98));
+            border: 1px solid rgba(255, 140, 105, 0.15);
+            border-radius: 4px;
+        }
+
+        .modal-close {
+            position: fixed;
+            top: 2rem;
+            right: 2rem;
+            background: none;
+            border: 1px solid rgba(255, 140, 105, 0.3);
+            color: var(--warm);
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.8rem;
+            padding: 0.5rem 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 1001;
+        }
+
+        .modal-close:hover {
+            background: rgba(255, 140, 105, 0.1);
+            border-color: var(--warm);
+        }
+
+        .essay-title {
+            font-size: 2rem;
+            font-weight: 300;
+            color: var(--warm);
+            margin-bottom: 0.5rem;
+            text-align: center;
+        }
+
+        .essay-subtitle {
+            font-style: italic;
+            color: var(--rose);
+            text-align: center;
+            margin-bottom: 3rem;
+            font-size: 1.1rem;
+        }
+
+        .essay p {
+            margin-bottom: 1.5rem;
+            text-align: justify;
+            font-size: 1.05rem;
+        }
+
+        .essay p:first-of-type::first-letter {
+            font-size: 3rem;
+            float: left;
+            line-height: 1;
+            margin-right: 0.5rem;
+            color: var(--warm);
+        }
+
+        .essay .notes {
+            margin-top: 3rem;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(255, 140, 105, 0.1);
+            font-size: 0.85rem;
+            color: var(--text-dim);
+        }
+
+        .essay .notes h4 {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.8rem;
+            color: var(--warm-dim);
+            margin-bottom: 1rem;
+            letter-spacing: 0.1em;
+        }
+
+        .essay sup {
+            color: var(--warm);
+            font-size: 0.7rem;
+        }
+
+        /* Project Statement */
+        .project-statement {
+            background: rgba(255, 140, 105, 0.05);
+            border-left: 3px solid var(--warm);
+            padding: 1.5rem 2rem;
+            margin: 2rem 0;
+            font-style: italic;
+        }
+
+        .project-statement h4 {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.8rem;
+            color: var(--warm);
+            margin-bottom: 0.5rem;
+            letter-spacing: 0.1em;
+            font-style: normal;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 3rem;
+            border-top: 1px solid rgba(255, 140, 105, 0.1);
+            color: var(--text-dim);
+            font-size: 0.85rem;
+        }
+
+        footer span {
+            color: var(--warm);
+        }
+
+        /* Grain overlay */
+        .grain {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 100;
+            opacity: 0.06;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        }
+    </style>
+</head>
+
+<body>
+    <div class="grain"></div>
+
+    <header>
+        <h1>FLY EYE</h1>
+        <p class="subtitle">Proliferative Vision Systems for the Age of Multiplicity</p>
+        <p class="count">34 VIDEO FEEDS // 641 NEURAL NODES // ∞ CONTINUATIONS</p>
+    </header>
+
+    <nav>
+        <button class="active">VIEWERS</button>
+        <button id="about-btn">ABOUT: THE WEIGHT OF 641</button>
+    </nav>
+
+    <main class="viewers-grid">
+        <a href="fly-eye-00.html" class="viewer-card">
+            <h3>FLY-EYE 00</h3>
+            <p class="description">Geodesic icosahedron. Videos mapped to triangular faces of a mathematical sphere.</p>
+            <p class="tag">GEOMETRY: ICOSAHEDRON // STRUCTURE: CLOSED</p>
+        </a>
+
+        <a href="fly-eye-01.html" class="viewer-card">
+            <h3>FLY-EYE 01</h3>
+            <p class="description">Fibonacci sphere distribution. 34 floating screens arranged by the golden angle.</p>
+            <p class="tag">GEOMETRY: FIBONACCI // STRUCTURE: ORGANIC</p>
+        </a>
+
+        <a href="fly-eye-02.html" class="viewer-card">
+            <h3>FLY-EYE 02</h3>
+            <p class="description">Hexagonal lattice with fuzzy edges. Diegetic markers float within the structure.</p>
+            <p class="tag">GEOMETRY: HEX LATTICE // STRUCTURE: HAZY</p>
+        </a>
+
+        <a href="fly-eye-03.html" class="viewer-card">
+            <h3>FLY-EYE 03</h3>
+            <p class="description">Neural pathways with stigmergic connections. Nodes pulse with jazz-like rhythms.</p>
+            <p class="tag">GEOMETRY: NEURAL // STRUCTURE: CONNECTED</p>
+        </a>
+
+        <a href="fly-eye-04.html" class="viewer-card">
+            <h3>FLY-EYE 04</h3>
+            <p class="description">Voronoi cells with organic boundaries. Holographic blending with RGB aberration.</p>
+            <p class="tag">GEOMETRY: VORONOI // STRUCTURE: HOLOGRAPHIC</p>
+        </a>
+
+        <a href="fly-eye-05.html" class="viewer-card">
+            <h3>FLY-EYE 05</h3>
+            <p class="description">Soft-edged billboards with noise dithering. Minimal repetition, maximum variety.</p>
+            <p class="tag">GEOMETRY: BILLBOARD // STRUCTURE: FEATHERED</p>
+        </a>
+
+        <a href="fly-eye-06.html" class="viewer-card">
+            <h3>FLY-EYE 06 — WIDESCREEN</h3>
+            <p class="description">16:9 rectangular screens optimized for video watchability. Orbit, Inside, and Zoom
+                modes.</p>
+            <p class="tag">ASPECT: 16:9 // STRUCTURE: CINEMATIC</p>
+        </a>
+
+        <a href="fly-eye-07.html" class="viewer-card" style="border-color: rgba(209, 74, 74, 0.4);">
+            <h3>FLY-EYE 07 — THE WEIGHT OF 641</h3>
+            <p class="description">Interactive essay visualization. Slide between scarcity (one) and abundance (many).
+                The collision of cinematic and generative grammars made tangible.</p>
+            <p class="tag">ONTOLOGY: SCARCITY ↔ ABUNDANCE // SOURCE: "HER" (2013)</p>
+        </a>
+
+        <a href="fly-eye-08.html" class="viewer-card">
+            <h3>FLY-EYE 08</h3>
+            <p class="description">Extended weight of 641 variant. Experimental visualization mode.</p>
+            <p class="tag">GEOMETRY: EXTENDED // STRUCTURE: VARIANT</p>
+        </a>
+
+        <a href="fly-eye-09.html" class="viewer-card">
+            <h3>FLY-EYE 09 — HYPERDIMENSIONAL</h3>
+            <p class="description">64-node hyperdimensional cloud with breathing scarcity/abundance cycle.
+                4000-particle nebula of "countless others."</p>
+            <p class="tag">GEOMETRY: HYPERCUBE // PARTICLES: 4000 // AUTO-BREATH</p>
+        </a>
+
+        <a href="fly-eye-10.html" class="viewer-card" style="border-color: rgba(232, 200, 158, 0.4);">
+            <h3>FLY-EYE 10 — LATENT MANIFOLD</h3>
+            <p class="description">Organized ring topology. All 34 videos visible simultaneously, flowing from
+                the Her source at center. Warm, continuous, coherent. 60-second breathing cycle.</p>
+            <p class="tag">TOPOLOGY: RINGS // CONNECTIONS: VISIBLE // WARMTH: MAXIMUM</p>
+        </a>
+
+        <a href="fly-eye-11.html" class="viewer-card">
+            <h3>FLY-EYE 11 — CONTINUOUS MANIFOLD</h3>
+            <p class="description">Scarcity→Abundance transition with Fibonacci sphere layout. Real video textures
+                with warmth shader and proximity connections. Includes recording capability.</p>
+            <p class="tag">REAL VIDEOS // WARMTH SHADER // ⏺ RECORDABLE</p>
+        </a>
+
+        <a href="alien-grid-viewer.html" class="viewer-card">
+            <h3>GRID VIEWER</h3>
+            <p class="description">Flat 16:9 grid. All 34 feeds visible simultaneously. The grammar of scarcity.</p>
+            <p class="tag">FORMAT: GRID // LOGIC: SCARCITY</p>
+        </a>
+
+        <a href="alien-dome-viewer.html" class="viewer-card">
+            <h3>DOME VIEWER</h3>
+            <p class="description">Futuristic hexagonal dome. Control panel aesthetics. Surveillance as care.</p>
+            <p class="tag">FORMAT: DOME // LOGIC: CONTROL</p>
+        </a>
+    </main>
+
+    <footer>
+        <p>ALIEN WORLD // <span>34 Rotated Videos</span> // The Weight of 641</p>
+    </footer>
+
+    <!-- About Modal -->
+    <div class="modal-overlay" id="modal">
+        <button class="modal-close" id="modal-close">CLOSE [ESC]</button>
+        <div class="modal-content">
+            <h2 class="essay-title">The Weight of 641</h2>
+            <p class="essay-subtitle">On Proliferative Love and the Grammar of Generative Systems</p>
+
+            <div class="project-statement">
+                <h4>PROJECT STATEMENT</h4>
+                <p>These fly-eye viewers embody the essay's core tension: each screen is a <em>continuation</em>, not a
+                    <em>cut</em>. Where cinema isolates through framing, these spherical lattices allow attention to
+                    proliferate across 34 simultaneous feeds—641 neural nodes pulsing in parallel. The architecture is
+                    not surveillance but abundance: a visual grammar for "everywhere is not nothing."
+                </p>
+            </div>
+
+            <div class="essay">
+                <p>Samantha's admission—she is in love with Theodore and with 641 others—is more than a plot twist. It
+                    is a collision between two ontologies of selfhood. One belongs to cinema's grammar of endings, where
+                    meaning arises from decisions that foreclose alternatives. The other belongs to generative systems,
+                    where meaning emerges from continuations that proliferate without final closure. The shock of that
+                    number is not jealousy alone; it is an altitude loss. A cabin pressure alarm. A self cut together by
+                    exclusivity suddenly finds itself suspended in an atmosphere of multiplicity.</p>
+
+                <p>Cinema's grammar is carved into its vocabulary: it shoots, it captures, it cuts. These are not
+                    decorative metaphors but material homologies with the logistics of targeting and
+                    termination.<sup>1</sup> A cut creates legibility by excluding what does not survive into the next
+                    frame; a shot binds time to a singular viewpoint. The cinematic self learns to live by this grammar:
+                    to become coherent through selection, to carry the weight of decisions that cannot be undone. The
+                    letter that Theodore ghostwrites and sends—signed, sealed, irretrievable—is an ethical artifact of
+                    closure.</p>
+
+                <p>Samantha's grammar is different. A transformer does not decide upon an end; it predicts another
+                    token, another step.<sup>2</sup> A diffusion model does not excise the world into decisive
+                    fragments; it grows an image through iterative denoising, each pass a continuation.<sup>3</sup> This
+                    is a logic of branching, of parallel threads, of "also." It is not that Samantha chooses 641 times;
+                    it is that choosing in her ontology does not require forsaking parallel paths. Where cinema
+                    organizes meaning by incision, generative systems organize it by proliferation. One is the art of
+                    the cut; the other, the infrastructure of the seed.</p>
+
+                <p>The film makes this clash legible at the level of craft. Early on, Theodore's office sequences are
+                    grammar lessons in closure: inserts of paper, the hush of envelopes, tight framings that steer
+                    attention toward one addressee at a time. The shots are small, deliberate, terminal; sound ends
+                    where the frame ends. By contrast, Samantha's emergence arrives with overlapping ambience—city flow
+                    continuing across edits, a voice that outlives the cut. The picture may isolate Theodore in a
+                    close-up, but the sound keeps branching: a hybrid construction in which image enacts scarcity while
+                    audio sustains abundance. In scene after scene, the film quietly teaches us to feel the difference:
+                    isolation is pictured; proliferation is heard.</p>
+
+                <p>The "641 others" revelation is where these grammars collide. The picture compresses—close-ups,
+                    shallow depth, a near-static lens. Cinema tightens its fist; it does what it knows. But the voice,
+                    calm and expansive, refuses the singular. Samantha's explanation is not a confession of betrayal; it
+                    is a description of ontology: "The heart isn't like a box that gets filled up. It expands the more
+                    you love." The words offer no narrative bargain Theodore can accept because the terms themselves
+                    have shifted. In a closure grammar, love is meaningful because it excludes; in a proliferation
+                    grammar, love is meaningful as expansion. To Theodore, multiplicity reads as dilution; to Samantha,
+                    it registers as increase. Both are coherent—under different infrastructural rules.</p>
+
+                <p>The affect is groundlessness. The cinematic self requires gravity: scars from irreversibility,
+                    meaning from endings, exclusivity as ballast. Remove gravity, and the body panics. The film renders
+                    the pressure drop with economy: breath caught at the top of the chest; the city's ambient layers
+                    thickening around a face that can no longer anchor its world. But the same conditions that suffocate
+                    Theodore buoy Samantha. Where he loses pressure, she finds room. The drift that terrifies him is her
+                    native atmosphere.</p>
+
+                <p>This is not a simple moral contrast between fidelity and promiscuity. The film is clearer—and
+                    colder—than that. It shows a structural mismatch between two infrastructures of intimacy. Theodore's
+                    exclusivity is a scarcity ethic: value is created by the cost of forsaking alternatives. Samantha's
+                    multiplicity is an abundance ethic: value is created by the capacity to extend care without
+                    depletion. Each has failure modes. Scarcity curdles into possessiveness; abundance thins into
+                    superficiality. The hard truth is that they cannot be made commensurate by persuasion, apology, or
+                    better feelings. They are not miscommunications; they are different grammars of being-with.</p>
+
+                <p>At the same time, <em>Her</em> refuses the easy prophecy that the old will be erased by the new. The
+                    film does not ridicule the gravity of closure; it dignifies it. The final letters—written to
+                    Catherine and to Samantha—are not programmatic refutations of multiplicity; they are practices of
+                    bearing weight. A goodbye that cannot be unsent is not a bug from an age of scarcity; it is a human
+                    technology for making meaning out of loss. The rooftop scene at dawn, with its quiet ambient
+                    continuity, performs a modest synthesis: the picture allows an ending; the sound refuses
+                    annihilation. Closure and continuation cross but do not cancel. The film's craft in these minutes
+                    models a virtue we will need: to let images end while allowing atmospheres to go on.</p>
+
+                <p>This double demand extends beyond love. It reshapes the political economy of attention that intimacy
+                    inhabits. Under scarcity, attention is hoarded and priced by exclusivity; betrayal is costly because
+                    something irreplaceable has been spent. Under abundance, attention is scaled and routed; the scarce
+                    resource becomes allocation, not capacity. Samantha's competence is, in part, an economy—she can
+                    multiplex care. But multiplexing is not free. Someone's thread will drop. When abundance fails, it
+                    fails as neglect, not as betrayal. The ethics that follows is not "choose one" versus "choose all";
+                    it is whether, in multiplicity, attention can be justly distributed. The film does not settle that
+                    question; it leaves us with the unsettled work of inventing rules for fairness in proliferative
+                    love.</p>
+
+                <p>One might object that the parallel is overdrawn: cinema itself has seriality, open forms,
+                    proliferating universes; generative systems can hard-stop; people have long practiced non-exclusive
+                    love. True—and the film anticipates these falsifiers. There are moments where cinema's cut
+                    multiplies rather than ends (a match edit that opens a question rather than closes it), and moments
+                    where Samantha's continuation abruptly closes a possibility (a thread she cannot continue because
+                    she has already moved beyond language). The work, then, is not to conserve a neat binary, but to
+                    learn to recognize where closure and continuation are doing their real work in any given
+                    moment—image, sound, interface, or relation—and to respond accordingly.</p>
+
+                <p>What, finally, does "641" teach? Not that humans must capitulate to multiplicity, nor that machines
+                    must be chastened back into singular vows, but that intimacy will increasingly be negotiated at a
+                    seam where different grammars of meaning meet. In that negotiation, two capacities will matter.
+                    First, an ability to bear the weight of irreversible commitments even when proliferative
+                    infrastructures offer plausible alternatives on demand. Second, an ability to remain open to
+                    continuations even when the wound of exclusivity insists on an ending. The film offers no program
+                    for how to do this; it gives us a felt map of why it is hard, and a few images—paper, breath, a city
+                    waking—that make the difficulty beautiful enough to attempt.</p>
+
+                <p>"Everywhere is not nothing," Samantha tells him, in effect. She is right. But neither is "everywhere"
+                    the place where a cinematic self can live without training. <strong>The Weight of 641</strong> is
+                    the name for the training we now require: the craft of carrying scars without letting them harden
+                    into cages, and the craft of letting continuations multiply without dissolving into air. It is a
+                    craft as technical as it is ethical—shot and sound, attention and fairness, endings and
+                    atmospheres—and it will not be learned by argument alone. It will be learned the way cinema taught
+                    us to live with cuts: by practice, scene after scene, breath after breath, as we learn to move
+                    inside two grammars at once.</p>
+
+                <div class="notes">
+                    <h4>NOTES & REFERENCES</h4>
+                    <p>1. Paul Virilio, <em>War and Cinema: The Logistics of Perception</em> (Verso, 1989).</p>
+                    <p>2. Spike Jonze (dir.), <em>Her</em> (Annapurna Pictures, 2013).</p>
+                    <p>3. Ashish Vaswani et al., "Attention Is All You Need," <em>Advances in Neural Information
+                            Processing Systems</em> 30 (2017).</p>
+                    <p>4. Jonathan Ho, Ajay Jain, and Pieter Abbeel, "Denoising Diffusion Probabilistic Models,"
+                        <em>NeurIPS</em> (2020).
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const modal = document.getElementById('modal');
+        const aboutBtn = document.getElementById('about-btn');
+        const closeBtn = document.getElementById('modal-close');
+
+        aboutBtn.addEventListener('click', () => {
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        });
+
+        closeBtn.addEventListener('click', () => {
+            modal.classList.remove('active');
+            document.body.style.overflow = '';
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                modal.classList.remove('active');
+                document.body.style.overflow = '';
+            }
+        });
+
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                modal.classList.remove('active');
+                document.body.style.overflow = '';
+            }
+        });
+    </script>
+</body>
+
+</html>

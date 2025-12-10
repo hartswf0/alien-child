@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OS 1 / Abundance Interface</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500&display=swap');
+
+        :root {
+            --warm-red: #d14a4a;
+            --soft-orange: #ff8c69;
+            --rose-gold: #e0bfb8;
+            --deep-bg: #1a0b0b;
+            --text-color: #fcece8;
+            --glass-border: rgba(255, 140, 105, 0.15);
+        }
+
+        body {
+            margin: 0;
+            overflow: hidden;
+            background-color: var(--deep-bg);
+            font-family: 'Montserrat', sans-serif;
+            color: var(--text-color);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* UI Overlay Layer */
+        #ui-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 2.5rem;
+            box-sizing: border-box;
+            background: radial-gradient(circle at center, transparent 0%, rgba(26, 11, 11, 0.6) 100%);
+        }
+
+        /* Header */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            opacity: 0;
+            transform: translateY(-20px);
+            animation: fadeIn 2s ease-out 1s forwards;
+        }
+
+        h1 {
+            font-weight: 300;
+            font-size: 1.1rem;
+            letter-spacing: 0.2em;
+            margin: 0;
+            color: var(--soft-orange);
+            text-transform: uppercase;
+            text-shadow: 0 0 20px rgba(255, 140, 105, 0.3);
+        }
+
+        .status {
+            font-size: 0.75rem;
+            opacity: 0.7;
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+            letter-spacing: 0.05em;
+        }
+
+        .status span {
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        /* Bottom Controls */
+        .controls {
+            pointer-events: auto;
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 140, 105, 0.03);
+            padding: 1.2rem 3rem;
+            border-radius: 100px;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            align-self: center;
+            transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeIn 2s ease-out 1.5s forwards;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .controls:hover {
+            background: rgba(255, 140, 105, 0.08);
+            border: 1px solid rgba(255, 140, 105, 0.3);
+            box-shadow: 0 10px 50px rgba(209, 74, 74, 0.1);
+        }
+
+        button {
+            background: none;
+            border: none;
+            color: var(--text-color);
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            cursor: pointer;
+            opacity: 0.5;
+            transition: all 0.3s ease;
+            position: relative;
+            outline: none;
+        }
+
+        button:hover {
+            opacity: 1;
+            text-shadow: 0 0 10px rgba(255, 140, 105, 0.5);
+        }
+
+        button.active {
+            opacity: 1;
+            color: var(--soft-orange);
+        }
+
+        button.active::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 3px;
+            height: 3px;
+            background: var(--soft-orange);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--soft-orange);
+        }
+
+        button.recording {
+            color: #ff4d4d;
+            opacity: 1;
+            animation: pulse-red 2s infinite;
+        }
+
+        button.recording::after {
+            background: #ff4d4d;
+            box-shadow: 0 0 10px #ff4d4d;
+        }
+
+        @keyframes pulse-red {
+            0% {
+                text-shadow: 0 0 0 rgba(255, 77, 77, 0);
+            }
+
+            50% {
+                text-shadow: 0 0 15px rgba(255, 77, 77, 0.8);
+            }
+
+            100% {
+                text-shadow: 0 0 0 rgba(255, 77, 77, 0);
+            }
+        }
+
+        /* Intro / Loading Screen */
+        #intro-layer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 2s ease-in-out;
+        }
+
+        .intro-text {
+            font-weight: 300;
+            letter-spacing: 0.3em;
+            color: var(--soft-orange);
+            font-size: 1.5rem;
+            opacity: 0;
+            transform: scale(0.9);
+            animation: introFade 3s cubic-bezier(0.23, 1, 0.32, 1) forwards;
+        }
+
+        .intro-sub {
+            margin-top: 1rem;
+            font-size: 0.8rem;
+            color: var(--rose-gold);
+            opacity: 0;
+            letter-spacing: 0.1em;
+            animation: introFade 3s cubic-bezier(0.23, 1, 0.32, 1) 0.5s forwards;
+        }
+
+        @keyframes introFade {
+            0% {
+                opacity: 0;
+                transform: scale(0.95) translateY(10px);
+            }
+
+            100% {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Grain texture overlay for film look */
+        .grain {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 5;
+            opacity: 0.08;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+            mix-blend-mode: overlay;
+        }
+
+        /* Vignette */
+        .vignette {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 6;
+            background: radial-gradient(circle, transparent 40%, rgba(10, 5, 5, 0.8) 100%);
+        }
+    </style>
+    <!-- Import Three.js -->
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+                "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+            }
+        }
+    </script>
+</head>
+
+<body>
+
+    <!-- Film Grain & Vignette -->
+    <div class="grain"></div>
+    <div class="vignette"></div>
+
+    <!-- Intro Screen -->
+    <div id="intro-layer">
+        <div class="intro-text">OS 1</div>
+        <div class="intro-sub">INITIALIZING VISUAL CORTEX...</div>
+    </div>
+
+    <!-- UI Overlay -->
+    <div id="ui-layer">
+        <header>
+            <h1>Abundance</h1>
+            <div class="status">
+                <span style="color: var(--soft-orange)">LIVE</span>
+                <span>FEEDS: 34 / 34</span>
+                <span id="clock">12:00</span>
+            </div>
+        </header>
+
+        <div class="controls">
+            <button class="active" id="btn-mosaic">Mosaic</button>
+            <button id="btn-focus">Focus</button>
+            <button id="btn-drift">Drift</button>
+            <button id="btn-scan">Scan</button>
+            <button id="btn-record">Record</button>
+        </div>
+    </div>
+
+    <!-- 3D Canvas Container -->
+    <div id="canvas-container"></div>
+
+    <script type="module">
+        import * as THREE from 'three';
+        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+        import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+        import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+        import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+        import { FilmPass } from 'three/addons/postprocessing/FilmPass.js';
+
+        // --- Configuration ---
+        const CONFIG = {
+            videoCount: 34,
+            sphereRadius: 18,
+            screenSize: { w: 6.4, h: 3.6 }, // 16:9 Aspect Ratio (scaled)
+            bgColor: 0x1a0b0b,
+            bloomStrength: 0.8,
+            bloomRadius: 1.0,
+            bloomThreshold: 0.15
+        };
+
+        // --- Video Feed System (Real Video Files) ---
+        // Loads actual video files from the rotated folder
+        const VIDEO_FILES = [
+            'rotated/ALIEN WORLD-01 - PrPrompt 1 A surrea.mp4',
+            'rotated/ALIEN WORLD-02 - Prompt 1 A serene s.mp4',
+            'rotated/ALIEN WORLD-03 - Prompt 6 Appalachia.mp4',
+            'rotated/ALIEN WORLD-04 - Prompt 3 Lantern li.mp4',
+            'rotated/ALIEN WORLD-05 - sky A so.mp4',
+            'rotated/ALIEN WORLD-06 - Architecture 1 Digi.mp4',
+            'rotated/ALIEN WORLD-07 - sky A so.mp4',
+            'rotated/ALIEN WORLD-08 - Ink and watercolor .mp4',
+            'rotated/ALIEN WORLD-09 - title Anci.mp4',
+            'rotated/ALIEN WORLD-10 - Prompt 7 A peaceful.mp4',
+            'rotated/ALIEN WORLD-11 - style .mp4',
+            'rotated/ALIEN WORLD-12 - Prompt 4 Ethiopian .mp4',
+            'rotated/ALIEN WORLD-13 - A luminous hexagonal.mp4',
+            'rotated/ALIEN WORLD-14 - Prompt 1 An elderly.mp4',
+            'rotated/ALIEN WORLD-15 - Ink and watercolor .mp4',
+            'rotated/ALIEN WORLD-16 - Here are five compr.mp4',
+            'rotated/ALIEN WORLD-17 - ScalabilityLarger.mp4',
+            'rotated/ALIEN WORLD-18 - Prompt 2 Palestinia.mp4',
+            'rotated/ALIEN WORLD-19 - Ink and watercolor .mp4',
+            'rotated/ALIEN WORLD-20 - Prompt 3 In a dim, .mp4',
+            'rotated/ALIEN WORLD-21 - emotion .mp4',
+            'rotated/ALIEN WORLD-22 - title Futu.mp4',
+            'rotated/ALIEN WORLD-23 - Prompt 2 Palestinia.mp4',
+            'rotated/ALIEN WORLD-24 - style In.mp4',
+            'rotated/ALIEN WORLD-25 - title Anci.mp4',
+            'rotated/ALIEN WORLD-26 - Architecture 2 Surr.mp4',
+            'rotated/ALIEN WORLD-27 - Prompt 5 A softly l.mp4',
+            'rotated/ALIEN WORLD-28 - Prompt 3 Chinese Ca.mp4',
+            'rotated/ALIEN WORLD-29 - Prompt 5 In a tranq.mp4',
+            'rotated/ALIEN WORLD-30 - Ink and watercolor .mp4',
+            'rotated/ALIEN WORLD-31 - Truncated icosahedro.mp4',
+            'rotated/ALIEN WORLD-32 - title Futu.mp4',
+            'rotated/ALIEN WORLD-33 - Ink and watercolor .mp4',
+            'rotated/ALIEN WORLD-34 - Key points about thi.mp4'
+        ];
+
+        class VideoFeedSystem {
+            constructor(count) {
+                this.feeds = [];
+                this.videosReady = 0;
+                for (let i = 0; i < Math.min(count, VIDEO_FILES.length); i++) {
+                    this.feeds.push(this.createFeed(i));
+                }
+            }
+
+            createFeed(index) {
+                const video = document.createElement('video');
+                video.src = VIDEO_FILES[index % VIDEO_FILES.length];
+                video.crossOrigin = 'anonymous';
+                video.loop = true;
+                video.muted = true;
+                video.playsInline = true;
+                video.preload = 'auto';
+
+                // Autoplay when ready
+                video.addEventListener('canplaythrough', () => {
+                    video.play().catch(e => console.log('Autoplay blocked for video', index));
+                    this.videosReady++;
+                });
+
+                // Start loading
+                video.load();
+
+                const texture = new THREE.VideoTexture(video);
+                texture.minFilter = THREE.LinearFilter;
+                texture.magFilter = THREE.LinearFilter;
+                texture.format = THREE.RGBAFormat;
+
+                return {
+                    video,
+                    texture,
+                    index
+                };
+            }
+
+            update(time) {
+                // Video textures auto-update, but we ensure they're marked for update
+                this.feeds.forEach(feed => {
+                    if (feed.video.readyState >= 2) {
+                        feed.texture.needsUpdate = true;
+                    }
+                });
+            }
+
+            playAll() {
+                this.feeds.forEach(feed => {
+                    feed.video.play().catch(e => { });
+                });
+            }
+
+            pauseAll() {
+                this.feeds.forEach(feed => {
+                    feed.video.pause();
+                });
+            }
+        }
+
+        // --- Main Application ---
+        class App {
+            constructor() {
+                this.container = document.getElementById('canvas-container');
+                this.clock = new THREE.Clock();
+                this.mouse = new THREE.Vector2();
+                this.raycaster = new THREE.Raycaster();
+
+                this.initScene();
+                this.initContent(); // Generates the 34 screens
+                this.initPostProcessing();
+                this.addEvents();
+
+                this.animate();
+
+                // Intro Sequence
+                setTimeout(() => {
+                    document.getElementById('intro-layer').style.opacity = 0;
+                    setTimeout(() => {
+                        document.getElementById('intro-layer').style.display = 'none';
+                    }, 2000);
+                }, 2500);
+
+                this.mode = 'mosaic';
+                this.recording = false;
+                this.mediaRecorder = null;
+                this.chunks = [];
+            }
+
+            initScene() {
+                this.scene = new THREE.Scene();
+                this.scene.background = new THREE.Color(CONFIG.bgColor);
+                this.scene.fog = new THREE.FogExp2(CONFIG.bgColor, 0.015);
+
+                this.camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 100);
+                this.camera.position.set(0, 0, 45);
+
+                this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+                this.renderer.setSize(window.innerWidth, window.innerHeight);
+                this.renderer.setPixelRatio(window.devicePixelRatio);
+                this.container.appendChild(this.renderer.domElement);
+
+                this.controls = new OrbitControls(this.camera, this.renderer.domElement);
+                this.controls.enableDamping = true;
+                this.controls.dampingFactor = 0.05;
+                this.controls.autoRotate = true;
+                this.controls.autoRotateSpeed = 0.3;
+                this.controls.enableZoom = true;
+                this.controls.maxDistance = 60;
+                this.controls.minDistance = 10;
+
+                // Cinematic Lighting
+                const ambientLight = new THREE.AmbientLight(0xffffff, 0.2);
+                this.scene.add(ambientLight);
+
+                const keyLight = new THREE.DirectionalLight(0xffcdba, 1.5); // Warm Rose
+                keyLight.position.set(20, 20, 20);
+                this.scene.add(keyLight);
+
+                const fillLight = new THREE.DirectionalLight(0xbbaacc, 0.5); // Cool fill
+                fillLight.position.set(-20, 0, -20);
+                this.scene.add(fillLight);
+
+                const backLight = new THREE.PointLight(0xd14a4a, 1, 50); // Deep red rim
+                backLight.position.set(0, -20, 20);
+                this.scene.add(backLight);
+            }
+
+            initContent() {
+                this.feedSystem = new VideoFeedSystem(CONFIG.videoCount);
+                this.screensGroup = new THREE.Group();
+                this.scene.add(this.screensGroup);
+
+                // Fibonacci Sphere Algorithm
+                // Distributes N points evenly on a sphere
+                const phi = Math.PI * (3 - Math.sqrt(5)); // Golden angle
+
+                for (let i = 0; i < CONFIG.videoCount; i++) {
+                    const y = 1 - (i / (CONFIG.videoCount - 1)) * 2; // y goes from 1 to -1
+                    const radius = Math.sqrt(1 - y * y); // radius at y
+
+                    const theta = phi * i; // golden angle increment
+
+                    const x = Math.cos(theta) * radius;
+                    const z = Math.sin(theta) * radius;
+
+                    // Position Vector
+                    const pos = new THREE.Vector3(x, y, z).multiplyScalar(CONFIG.sphereRadius);
+
+                    // Create Plane (16:9)
+                    const geometry = new THREE.PlaneGeometry(CONFIG.screenSize.w, CONFIG.screenSize.h);
+
+                    // Material
+                    const material = new THREE.MeshPhysicalMaterial({
+                        map: this.feedSystem.feeds[i].texture,
+                        emissive: 0x000000,
+                        emissiveMap: this.feedSystem.feeds[i].texture,
+                        emissiveIntensity: 0.8,
+                        color: 0xffffff,
+                        roughness: 0.1,
+                        metalness: 0.1,
+                        side: THREE.DoubleSide,
+                        transparent: true,
+                        opacity: 0.95
+                    });
+
+                    const screen = new THREE.Mesh(geometry, material);
+
+                    screen.position.copy(pos);
+                    screen.lookAt(new THREE.Vector3(0, 0, 0)); // Look at center (Fly eye effect)
+                    // Alternatively: screen.lookAt(pos.clone().multiplyScalar(2)); // Look away from center
+
+                    // Add a slight bezel/frame
+                    const frameGeo = new THREE.PlaneGeometry(CONFIG.screenSize.w + 0.1, CONFIG.screenSize.h + 0.1);
+                    const frameMat = new THREE.MeshBasicMaterial({ color: 0xff8c69, transparent: true, opacity: 0.2 });
+                    const frame = new THREE.Mesh(frameGeo, frameMat);
+                    frame.position.z = -0.05; // Slightly behind
+                    screen.add(frame);
+
+                    this.screensGroup.add(screen);
+
+                    // Store initial pos for animation
+                    screen.userData = { initialPos: pos.clone(), id: i };
+                }
+            }
+
+            initPostProcessing() {
+                this.composer = new EffectComposer(this.renderer);
+                const renderPass = new RenderPass(this.scene, this.camera);
+                this.composer.addPass(renderPass);
+
+                const bloomPass = new UnrealBloomPass(
+                    new THREE.Vector2(window.innerWidth, window.innerHeight),
+                    CONFIG.bloomStrength,
+                    CONFIG.bloomRadius,
+                    CONFIG.bloomThreshold
+                );
+                this.composer.addPass(bloomPass);
+
+                // Film Pass for extra cinematic grit
+                const filmPass = new FilmPass(
+                    0.35,   // noise intensity
+                    0.025,  // scanline intensity
+                    648,    // scanline count
+                    false   // grayscale
+                );
+                this.composer.addPass(filmPass);
+            }
+
+            toggleRecording() {
+                const btn = document.getElementById('btn-record');
+                if (!this.recording) {
+                    // Start Recording
+                    const canvas = this.renderer.domElement;
+                    const stream = canvas.captureStream(30); // 30 FPS
+                    this.mediaRecorder = new MediaRecorder(stream, { mimeType: 'video/webm; codecs=vp9' });
+
+                    this.chunks = [];
+                    this.mediaRecorder.ondataavailable = (e) => {
+                        if (e.data.size > 0) this.chunks.push(e.data);
+                    };
+
+                    this.mediaRecorder.onstop = () => {
+                        const blob = new Blob(this.chunks, { type: 'video/webm' });
+                        const url = URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = `abundance_recording_${Date.now()}.webm`;
+                        a.click();
+                        URL.revokeObjectURL(url);
+                    };
+
+                    this.mediaRecorder.start();
+                    this.recording = true;
+                    btn.classList.add('recording');
+                    btn.innerText = 'REC';
+                } else {
+                    // Stop Recording
+                    this.mediaRecorder.stop();
+                    this.recording = false;
+                    btn.classList.remove('recording');
+                    btn.innerText = 'Record';
+                }
+            }
+
+            addEvents() {
+                window.addEventListener('resize', this.onResize.bind(this));
+                document.addEventListener('mousemove', this.onMouseMove.bind(this));
+
+                document.getElementById('btn-mosaic').onclick = () => this.setMode('mosaic');
+                document.getElementById('btn-focus').onclick = () => this.setMode('focus');
+                document.getElementById('btn-record').onclick = () => this.toggleRecording();
+                document.getElementById('btn-drift').onclick = () => {
+                    this.controls.autoRotate = !this.controls.autoRotate;
+                    document.getElementById('btn-drift').classList.toggle('active');
+                };
+                document.getElementById('btn-scan').onclick = () => this.triggerScan();
+
+                setInterval(() => {
+                    const d = new Date();
+                    document.getElementById('clock').innerText =
+                        d.getHours().toString().padStart(2, '0') + ":" +
+                        d.getMinutes().toString().padStart(2, '0');
+                }, 1000);
+            }
+
+            setMode(mode) {
+                this.mode = mode;
+                document.querySelectorAll('.controls button').forEach(b => {
+                    if (b.id !== 'btn-record') b.classList.remove('active');
+                });
+
+                if (mode === 'mosaic') {
+                    document.getElementById('btn-mosaic').classList.add('active');
+                    // Return all screens to sphere
+                    this.screensGroup.children.forEach(screen => {
+                        new TWEEN.Tween(screen.position)
+                            .to(screen.userData.initialPos, 1000)
+                            .easing(TWEEN.Easing.Cubic.Out)
+                            .start();
+                        new TWEEN.Tween(screen.rotation)
+                            .to({ x: 0, y: 0, z: 0 }, 1000) // LookAt logic handles rotation in update loop usually, but here we just reset
+                            .onUpdate(() => screen.lookAt(new THREE.Vector3(0, 0, 0)))
+                            .start();
+                    });
+                } else if (mode === 'focus') {
+                    document.getElementById('btn-focus').classList.add('active');
+                    // Explode view slightly
+                    this.screensGroup.children.forEach(screen => {
+                        const target = screen.userData.initialPos.clone().multiplyScalar(1.5);
+                        new TWEEN.Tween(screen.position)
+                            .to(target, 1000)
+                            .easing(TWEEN.Easing.Back.Out)
+                            .start();
+                    });
+                }
+            }
+
+            triggerScan() {
+                document.getElementById('btn-scan').classList.add('active');
+                setTimeout(() => document.getElementById('btn-scan').classList.remove('active'), 500);
+
+                // Ripple effect based on Y position
+                this.screensGroup.children.forEach(screen => {
+                    const originalScale = screen.scale.x;
+                    const delay = (screen.position.y + CONFIG.sphereRadius) * 20;
+
+                    new TWEEN.Tween(screen.scale)
+                        .to({ x: 1.2, y: 1.2 }, 200)
+                        .delay(delay)
+                        .yoyo(true)
+                        .repeat(1)
+                        .start();
+
+                    const mat = screen.material;
+                    new TWEEN.Tween(mat)
+                        .to({ emissiveIntensity: 2.0 }, 200)
+                        .delay(delay)
+                        .yoyo(true)
+                        .repeat(1)
+                        .start();
+                });
+            }
+
+            onResize() {
+                this.camera.aspect = window.innerWidth / window.innerHeight;
+                this.camera.updateProjectionMatrix();
+                this.renderer.setSize(window.innerWidth, window.innerHeight);
+                this.composer.setSize(window.innerWidth, window.innerHeight);
+            }
+
+            onMouseMove(event) {
+                this.mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
+                this.mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+
+                // Subtle camera sway
+                this.camera.position.x += (this.mouse.x * 0.5 - this.camera.position.x) * 0.01;
+                this.camera.position.y += (this.mouse.y * 0.5 - this.camera.position.y) * 0.01;
+                this.camera.lookAt(this.scene.position);
+            }
+
+            animate() {
+                requestAnimationFrame(this.animate.bind(this));
+                const time = this.clock.getElapsedTime();
+
+                this.feedSystem.update(time);
+                this.controls.update();
+                TWEEN.update(performance.now());
+                this.composer.render();
+            }
+        }
+
+        // --- Tweening Engine ---
+        const TWEEN = {
+            tweens: [],
+            getAll() { return this.tweens; },
+            removeAll() { this.tweens = []; },
+            add(tween) { this.tweens.push(tween); },
+            remove(tween) {
+                const i = this.tweens.indexOf(tween);
+                if (i !== -1) this.tweens.splice(i, 1);
+            },
+            update(time) {
+                if (this.tweens.length === 0) return false;
+                let i = 0;
+                while (i < this.tweens.length) {
+                    if (this.tweens[i].update(time)) i++;
+                    else this.tweens.splice(i, 1);
+                }
+                return true;
+            },
+            Easing: {
+                Cubic: { Out: k => --k * k * k + 1 },
+                Back: { Out: k => --k * k * ((1.70158 + 1) * k + 1.70158) + 1 }
+            }
+        };
+
+        TWEEN.Tween = class {
+            constructor(object) {
+                this._object = object;
+                this._valuesStart = {};
+                this._valuesEnd = {};
+                this._duration = 1000;
+                this._easingFunction = TWEEN.Easing.Cubic.Out;
+                this._startTime = null;
+                this._delayTime = 0;
+                this._onUpdateCallback = null;
+                this._yoyo = false;
+                this._repeat = 0;
+                this._reversed = false;
+            }
+            to(properties, duration) {
+                this._valuesEnd = properties;
+                if (duration !== undefined) this._duration = duration;
+                return this;
+            }
+            delay(amount) { this._delayTime = amount; return this; }
+            start(time) {
+                TWEEN.add(this);
+                this._startTime = (time !== undefined ? time : performance.now()) + this._delayTime;
+                for (const prop in this._valuesEnd) {
+                    if (this._object[prop] !== undefined)
+                        this._valuesStart[prop] = parseFloat(this._object[prop]);
+                }
+                return this;
+            }
+            easing(easing) { this._easingFunction = easing; return this; }
+            onUpdate(callback) { this._onUpdateCallback = callback; return this; }
+            yoyo(yoyo) { this._yoyo = yoyo; return this; }
+            repeat(times) { this._repeat = times; return this; }
+            update(time) {
+                if (time < this._startTime) return true;
+                let elapsed = (time - this._startTime) / this._duration;
+                elapsed = elapsed > 1 ? 1 : elapsed;
+                const value = this._easingFunction(elapsed);
+
+                for (const prop in this._valuesEnd) {
+                    const start = this._valuesStart[prop];
+                    const end = this._valuesEnd[prop];
+                    if (start !== undefined)
+                        this._object[prop] = start + (end - start) * value;
+                }
+
+                if (this._onUpdateCallback) this._onUpdateCallback(this._object);
+
+                if (elapsed === 1) {
+                    if (this._repeat > 0) {
+                        if (this._yoyo) {
+                            this._reversed = !this._reversed;
+                            const tmp = this._valuesStart;
+                            this._valuesStart = this._valuesEnd;
+                            this._valuesEnd = tmp;
+                        }
+                        this._repeat--;
+                        this._startTime = time;
+                        return true;
+                    }
+                    return false;
+                }
+                return true;
+            }
+        };
+
+        new App();
+
+    </script>
+</body>
+
+</html>

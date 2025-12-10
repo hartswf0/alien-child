@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>THEM 641 // VISUAL CORTEX</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@200;300;400;500&family=Share+Tech+Mono&display=swap');
+
+        :root {
+            --warm-red: #d14a4a;
+            --soft-orange: #ff8c69;
+            --rose-gold: #e0bfb8;
+            --deep-bg: #0f0505;
+            --text-color: #fcece8;
+            --glass-border: rgba(255, 140, 105, 0.1);
+        }
+
+        body {
+            margin: 0;
+            overflow: hidden;
+            background-color: var(--deep-bg);
+            font-family: 'Montserrat', sans-serif;
+            color: var(--text-color);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* UI Overlay Layer */
+        #ui-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 3rem;
+            box-sizing: border-box;
+            background: radial-gradient(circle at center, transparent 20%, rgba(15, 5, 5, 0.8) 90%);
+        }
+
+        /* Header */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            opacity: 0;
+            filter: blur(10px);
+            animation: hazyReveal 3s ease-out 2s forwards;
+        }
+
+        h1 {
+            font-family: 'Share Tech Mono', monospace;
+            font-weight: 400;
+            font-size: 1.4rem;
+            letter-spacing: 0.1em;
+            margin: 0;
+            color: var(--soft-orange);
+            text-transform: uppercase;
+            text-shadow: 0 0 15px rgba(255, 140, 105, 0.4);
+        }
+
+        .status {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.8rem;
+            opacity: 0.8;
+            text-align: right;
+            color: var(--rose-gold);
+            line-height: 1.5;
+        }
+
+        /* Bottom Controls */
+        .controls {
+            pointer-events: auto;
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 140, 105, 0.02);
+            padding: 1rem 3rem;
+            border-radius: 4px;
+            /* More rectangular/technical */
+            backdrop-filter: blur(4px);
+            border-top: 1px solid var(--glass-border);
+            border-bottom: 1px solid var(--glass-border);
+            align-self: center;
+            opacity: 0;
+            filter: blur(5px);
+            animation: hazyReveal 3s ease-out 2.5s forwards;
+            transition: all 0.4s ease;
+        }
+
+        .controls:hover {
+            background: rgba(255, 140, 105, 0.05);
+            backdrop-filter: blur(8px);
+        }
+
+        button {
+            background: none;
+            border: none;
+            color: var(--text-color);
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            cursor: pointer;
+            opacity: 0.4;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        button:hover {
+            opacity: 1;
+            color: var(--soft-orange);
+            text-shadow: 0 0 8px var(--soft-orange);
+        }
+
+        button.active {
+            opacity: 1;
+            color: var(--soft-orange);
+            border-bottom: 1px solid var(--soft-orange);
+        }
+
+        button.recording {
+            color: #ff4d4d;
+            opacity: 1;
+            text-shadow: 0 0 10px #ff4d4d;
+        }
+
+        /* Loading Screen - THEM 641 */
+        #intro-layer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 3s ease-in-out, filter 3s ease-in-out;
+        }
+
+        .intro-text {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 200;
+            letter-spacing: 0.5em;
+            color: var(--soft-orange);
+            font-size: 3rem;
+            opacity: 0;
+            filter: blur(20px);
+            animation: bootUp 4s cubic-bezier(0.19, 1, 0.22, 1) forwards;
+        }
+
+        .intro-sub {
+            margin-top: 1.5rem;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.8rem;
+            color: var(--rose-gold);
+            opacity: 0;
+            letter-spacing: 0.2em;
+            animation: bootUpSub 4s cubic-bezier(0.19, 1, 0.22, 1) 0.5s forwards;
+        }
+
+        @keyframes bootUp {
+            0% {
+                opacity: 0;
+                filter: blur(30px);
+                transform: scale(1.1);
+            }
+
+            30% {
+                opacity: 1;
+                filter: blur(0px);
+                transform: scale(1);
+            }
+
+            80% {
+                opacity: 1;
+                filter: blur(0px);
+            }
+
+            100% {
+                opacity: 0;
+                filter: blur(10px);
+                transform: scale(0.9);
+            }
+        }
+
+        @keyframes bootUpSub {
+            0% {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            40% {
+                opacity: 0.6;
+                transform: translateY(0);
+            }
+
+            80% {
+                opacity: 0.6;
+            }
+
+            100% {
+                opacity: 0;
+            }
+        }
+
+        @keyframes hazyReveal {
+            to {
+                opacity: 1;
+                filter: blur(0);
+                transform: translateY(0);
+            }
+        }
+
+        /* Atmosphere */
+        .grain {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 5;
+            opacity: 0.12;
+            /* Increased noise */
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+
+        .scanlines {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 6;
+            background: linear-gradient(to bottom, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0) 50%, rgba(0, 0, 0, 0.1) 50%, rgba(0, 0, 0, 0.1));
+            background-size: 100% 4px;
+            opacity: 0.1;
+        }
+    </style>
+    <!-- Import Three.js -->
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+                "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+            }
+        }
+    </script>
+</head>
+
+<body>
+
+    <div class="grain"></div>
+    <div class="scanlines"></div>
+
+    <div id="intro-layer">
+        <div class="intro-text">THEM 641</div>
+        <div class="intro-sub">ESTABLISHING NEURAL HANDSHAKE...</div>
+    </div>
+
+    <div id="ui-layer">
+        <header>
+            <h1>THEM / 641</h1>
+            <div class="status">
+                <span>BUFFER: 34 Active</span>
+                <span>TOTAL: 641 Nodes</span>
+                <span id="latency">LATENCY: 0.00ms</span>
+            </div>
+        </header>
+
+        <div class="controls">
+            <button class="active" id="btn-lattice">Lattice</button>
+            <button id="btn-drift">Drift</button>
+            <button id="btn-sync">Sync</button>
+            <button id="btn-record">Record</button>
+        </div>
+    </div>
+
+    <div id="canvas-container"></div>
+
+    <script type="module">
+        import * as THREE from 'three';
+        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+        import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+        import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+        import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+        import { FilmPass } from 'three/addons/postprocessing/FilmPass.js';
+
+        const CONFIG = {
+            videoCount: 34,
+            totalNodes: 641,
+            sphereRadius: 16,
+            hexSize: 3.5, // Size of hexagon
+            bgColor: 0x0f0505,
+            bloomStrength: 0.4, // Reduced for video clarity
+            bloomRadius: 0.8,   // Tighter bloom
+            bloomThreshold: 0.3 // Higher threshold = less bloom
+        };
+
+        // --- Alpha Map Generator for Fuzzy Edges ---
+        function createFuzzyHexAlpha() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 512;
+            canvas.height = 512;
+            const ctx = canvas.getContext('2d');
+
+            // Black background (transparent in alpha map logic usually, but here black = 0 opacity)
+            ctx.fillStyle = '#000';
+            ctx.fillRect(0, 0, 512, 512);
+
+            // Draw Hexagon
+            const cx = 256;
+            const cy = 256;
+            const r = 200;
+
+            // Create gradient for soft edge (Gaussian-ish)
+            const gradient = ctx.createRadialGradient(cx, cy, r * 0.5, cx, cy, r);
+            gradient.addColorStop(0, 'white');
+            gradient.addColorStop(0.6, 'rgba(255,255,255,0.8)');
+            gradient.addColorStop(1, 'rgba(0,0,0,0)');
+
+            ctx.fillStyle = gradient;
+
+            ctx.beginPath();
+            for (let i = 0; i < 6; i++) {
+                const theta = (Math.PI / 3) * i;
+                const x = cx + r * Math.cos(theta);
+                const y = cy + r * Math.sin(theta);
+                i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+            }
+            ctx.closePath();
+            ctx.fill();
+
+            // Extra blur pass
+            ctx.filter = 'blur(20px)';
+            ctx.globalCompositeOperation = 'source-atop';
+            ctx.fill();
+
+            return new THREE.CanvasTexture(canvas);
+        }
+
+        // --- Video Feed System (Real Video Files) ---
+        const VIDEO_FILES = [
+            'rotated/ALIEN WORLD-01 - PrPrompt 1 A surrea.mp4',
+            'rotated/ALIEN WORLD-02 - Prompt 1 A serene s.mp4',
+            'rotated/ALIEN WORLD-03 - Prompt 6 Appalachia.mp4',
+            'rotated/ALIEN WORLD-04 - Prompt 3 Lantern li.mp4',
+            'rotated/ALIEN WORLD-05 - sky A so.mp4',
+            'rotated/ALIEN WORLD-06 - Architecture 1 Digi.mp4',
+            'rotated/ALIEN WORLD-07 - sky A so.mp4',
+            'rotated/ALIEN WORLD-08 - Ink and watercolor .mp4',
+            'rotated/ALIEN WORLD-09 - title Anci.mp4',
+            'rotated/ALIEN WORLD-10 - Prompt 7 A peaceful.mp4',
+            'rotated/ALIEN WORLD-11 - style .mp4',
+            'rotated/ALIEN WORLD-12 - Prompt 4 Ethiopian .mp4',
+            'rotated/ALIEN WORLD-13 - A luminous hexagonal.mp4',
+            'rotated/ALIEN WORLD-14 - Prompt 1 An elderly.mp4',
+            'rotated/ALIEN WORLD-15 - Ink and watercolor .mp4',
+            'rotated/ALIEN WORLD-16 - Here are five compr.mp4',
+            'rotated/ALIEN WORLD-17 - ScalabilityLarger.mp4',
+            'rotated/ALIEN WORLD-18 - Prompt 2 Palestinia.mp4',
+            'rotated/ALIEN WORLD-19 - Ink and watercolor .mp4',
+            'rotated/ALIEN WORLD-20 - Prompt 3 In a dim, .mp4',
+            'rotated/ALIEN WORLD-21 - emotion .mp4',
+            'rotated/ALIEN WORLD-22 - title Futu.mp4',
+            'rotated/ALIEN WORLD-23 - Prompt 2 Palestinia.mp4',
+            'rotated/ALIEN WORLD-24 - style In.mp4',
+            'rotated/ALIEN WORLD-25 - title Anci.mp4',
+            'rotated/ALIEN WORLD-26 - Architecture 2 Surr.mp4',
+            'rotated/ALIEN WORLD-27 - Prompt 5 A softly l.mp4',
+            'rotated/ALIEN WORLD-28 - Prompt 3 Chinese Ca.mp4',
+            'rotated/ALIEN WORLD-29 - Prompt 5 In a tranq.mp4',
+            'rotated/ALIEN WORLD-30 - Ink and watercolor .mp4',
+            'rotated/ALIEN WORLD-31 - Truncated icosahedro.mp4',
+            'rotated/ALIEN WORLD-32 - title Futu.mp4',
+            'rotated/ALIEN WORLD-33 - Ink and watercolor .mp4',
+            'rotated/ALIEN WORLD-34 - Key points about thi.mp4'
+        ];
+
+        class VideoFeedSystem {
+            constructor(count) {
+                this.feeds = [];
+                this.videosReady = 0;
+                for (let i = 0; i < Math.min(count, VIDEO_FILES.length); i++) {
+                    this.feeds.push(this.createFeed(i));
+                }
+            }
+
+            createFeed(index) {
+                const video = document.createElement('video');
+                video.src = VIDEO_FILES[index % VIDEO_FILES.length];
+                video.crossOrigin = 'anonymous';
+                video.loop = true;
+                video.muted = true;
+                video.playsInline = true;
+                video.preload = 'auto';
+
+                video.addEventListener('canplaythrough', () => {
+                    video.play().catch(e => console.log('Autoplay blocked for video', index));
+                    this.videosReady++;
+                });
+
+                video.load();
+
+                const texture = new THREE.VideoTexture(video);
+                texture.minFilter = THREE.LinearFilter;
+                texture.magFilter = THREE.LinearFilter;
+                texture.format = THREE.RGBAFormat;
+
+                return { video, texture, index };
+            }
+
+            update(time) {
+                this.feeds.forEach(feed => {
+                    if (feed.video.readyState >= 2) {
+                        feed.texture.needsUpdate = true;
+                    }
+                });
+            }
+
+            playAll() {
+                this.feeds.forEach(feed => feed.video.play().catch(e => { }));
+            }
+
+            pauseAll() {
+                this.feeds.forEach(feed => feed.video.pause());
+            }
+        }
+
+        class App {
+            constructor() {
+                this.container = document.getElementById('canvas-container');
+                this.clock = new THREE.Clock();
+                this.mouse = new THREE.Vector2();
+
+                this.initScene();
+                this.initContent();
+                this.initPostProcessing();
+                this.addEvents();
+
+                this.animate();
+
+                // Hide Intro
+                setTimeout(() => {
+                    document.getElementById('intro-layer').style.opacity = 0;
+                    setTimeout(() => document.getElementById('intro-layer').remove(), 3000);
+                }, 3500);
+
+                this.scrollPos = 0;
+            }
+
+            initScene() {
+                this.scene = new THREE.Scene();
+                this.scene.background = new THREE.Color(CONFIG.bgColor);
+                this.scene.fog = new THREE.FogExp2(CONFIG.bgColor, 0.02);
+
+                this.camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 100);
+                this.camera.position.set(0, 0, 40);
+
+                this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+                this.renderer.setSize(window.innerWidth, window.innerHeight);
+                this.container.appendChild(this.renderer.domElement);
+
+                this.controls = new OrbitControls(this.camera, this.renderer.domElement);
+                this.controls.enableDamping = true;
+                this.controls.autoRotate = true;
+                this.controls.autoRotateSpeed = 0.2;
+                this.controls.enableZoom = false;
+
+                // Lighting
+                const ambient = new THREE.AmbientLight(0xffffff, 0.1);
+                this.scene.add(ambient);
+
+                const point = new THREE.PointLight(0xff8c69, 1.5, 60);
+                point.position.set(10, 10, 20);
+                this.scene.add(point);
+            }
+
+            initContent() {
+                this.feedSystem = new VideoFeedSystem(CONFIG.videoCount);
+                this.screensGroup = new THREE.Group();
+                this.scene.add(this.screensGroup);
+
+                // Fuzzy Alpha Map for soft edges
+                const alphaMap = createFuzzyHexAlpha();
+
+                // Fibonacci Sphere Distribution
+                const phi = Math.PI * (3 - Math.sqrt(5));
+
+                for (let i = 0; i < CONFIG.videoCount; i++) {
+                    const y = 1 - (i / (CONFIG.videoCount - 1)) * 2;
+                    const radius = Math.sqrt(1 - y * y);
+                    const theta = phi * i;
+
+                    const x = Math.cos(theta) * radius;
+                    const z = Math.sin(theta) * radius;
+
+                    const pos = new THREE.Vector3(x, y, z).multiplyScalar(CONFIG.sphereRadius);
+
+                    // Use CircleGeometry with 6 segments for Hexagon
+                    const geometry = new THREE.CircleGeometry(CONFIG.hexSize, 6);
+                    // Rotate geometry to align hexagon points better if needed
+                    geometry.rotateZ(Math.PI / 2);
+
+                    const material = new THREE.MeshBasicMaterial({
+                        map: this.feedSystem.feeds[i].texture,
+                        alphaMap: alphaMap,
+                        transparent: true,
+                        opacity: 0.9,
+                        side: THREE.DoubleSide,
+                        // blending: THREE.AdditiveBlending // Makes them glow/blend together more
+                    });
+
+                    const mesh = new THREE.Mesh(geometry, material);
+                    mesh.position.copy(pos);
+                    mesh.lookAt(new THREE.Vector3(0, 0, 0));
+
+                    // Add slight random offset to simulate "breathing" lattice
+                    mesh.userData = {
+                        basePos: pos.clone(),
+                        pulseSpeed: Math.random() * 2,
+                        phase: Math.random() * Math.PI
+                    };
+
+                    this.screensGroup.add(mesh);
+                }
+
+                // Add diegetic text markers floating in the lattice
+                this.addDiegeticMarkers();
+            }
+
+            addDiegeticMarkers() {
+                // Creates floating text planes "inside" the lattice
+                const markerCount = 5;
+                for (let i = 0; i < markerCount; i++) {
+                    const canvas = document.createElement('canvas');
+                    canvas.width = 256;
+                    canvas.height = 64;
+                    const ctx = canvas.getContext('2d');
+                    ctx.fillStyle = 'rgba(255, 140, 105, 0.8)';
+                    ctx.font = '20px "Share Tech Mono"';
+                    ctx.fillText(`ID_REF: 641-0${i}`, 10, 40);
+
+                    const tex = new THREE.CanvasTexture(canvas);
+                    const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, opacity: 0.6 });
+                    const sprite = new THREE.Sprite(mat);
+
+                    const r = CONFIG.sphereRadius * 0.8; // Floating inside
+                    sprite.position.set(
+                        (Math.random() - 0.5) * r * 2,
+                        (Math.random() - 0.5) * r * 2,
+                        (Math.random() - 0.5) * r * 2
+                    );
+                    sprite.scale.set(4, 1, 1);
+                    this.screensGroup.add(sprite);
+                }
+            }
+
+            initPostProcessing() {
+                this.composer = new EffectComposer(this.renderer);
+                this.composer.addPass(new RenderPass(this.scene, this.camera));
+
+                const bloom = new UnrealBloomPass(
+                    new THREE.Vector2(window.innerWidth, window.innerHeight),
+                    CONFIG.bloomStrength, CONFIG.bloomRadius, CONFIG.bloomThreshold
+                );
+                this.composer.addPass(bloom);
+
+                const film = new FilmPass(0.5, 0.05, 1024, false); // Heavy grain
+                this.composer.addPass(film);
+            }
+
+            addEvents() {
+                window.addEventListener('resize', this.onResize.bind(this));
+
+                // Infinite Scroll Simulation
+                document.addEventListener('wheel', (e) => {
+                    this.scrollPos += e.deltaY * 0.001;
+                    // Rotate sphere based on scroll
+                    this.screensGroup.rotation.y += e.deltaY * 0.0005;
+                    this.screensGroup.rotation.x += e.deltaY * 0.0002;
+
+                    // Update Fake Latency
+                    document.getElementById('latency').innerText = `LATENCY: ${(Math.random() * 2).toFixed(2)}ms`;
+                });
+
+                document.getElementById('btn-sync').onclick = () => {
+                    // Trigger a "sync" pulse
+                    const btn = document.getElementById('btn-sync');
+                    btn.classList.add('active');
+                    setTimeout(() => btn.classList.remove('active'), 500);
+
+                    this.screensGroup.children.forEach(child => {
+                        if (child.isMesh) {
+                            child.material.color.setHex(0xffffff);
+                            child.material.emissive = new THREE.Color(0xffffff);
+                            new TWEEN.Tween(child.material.color)
+                                .to({ r: 1, g: 1, b: 1 }, 100) // Flash white
+                                .to({ r: 1, g: 1, b: 1 }, 500) // Reset (handled by update loop anyway)
+                                .start();
+                        }
+                    });
+                };
+
+                document.getElementById('btn-record').onclick = () => this.toggleRecording();
+            }
+
+            toggleRecording() {
+                const btn = document.getElementById('btn-record');
+                if (!this.recording) {
+                    const canvas = this.renderer.domElement;
+                    const stream = canvas.captureStream(30);
+                    this.mediaRecorder = new MediaRecorder(stream, { mimeType: 'video/webm; codecs=vp9' });
+                    this.chunks = [];
+                    this.mediaRecorder.ondataavailable = e => { if (e.data.size > 0) this.chunks.push(e.data); };
+                    this.mediaRecorder.onstop = () => {
+                        const blob = new Blob(this.chunks, { type: 'video/webm' });
+                        const url = URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = `them_641_stream_${Date.now()}.webm`;
+                        a.click();
+                    };
+                    this.mediaRecorder.start();
+                    this.recording = true;
+                    btn.classList.add('recording');
+                    btn.innerText = 'REC';
+                } else {
+                    this.mediaRecorder.stop();
+                    this.recording = false;
+                    btn.classList.remove('recording');
+                    btn.innerText = 'Record';
+                }
+            }
+
+            onResize() {
+                this.camera.aspect = window.innerWidth / window.innerHeight;
+                this.camera.updateProjectionMatrix();
+                this.renderer.setSize(window.innerWidth, window.innerHeight);
+                this.composer.setSize(window.innerWidth, window.innerHeight);
+            }
+
+            animate() {
+                requestAnimationFrame(this.animate.bind(this));
+                const time = this.clock.getElapsedTime();
+
+                this.feedSystem.update(time);
+                this.controls.update();
+                TWEEN.update();
+
+                // Lattice Breathing
+                this.screensGroup.children.forEach((child, i) => {
+                    if (child.isMesh && child.userData.basePos) {
+                        const pulse = Math.sin(time * 0.5 + child.userData.phase) * 0.5;
+                        const pos = child.userData.basePos.clone().multiplyScalar(1 + pulse * 0.02);
+                        child.position.copy(pos);
+
+                        // Rotate individual hexes slightly
+                        child.rotation.z = Math.sin(time * 0.2 + i) * 0.1;
+                    }
+                });
+
+                this.composer.render();
+            }
+        }
+
+        // --- Minimal Tween ---
+        const TWEEN = {
+            tweens: [],
+            add(t) { this.tweens.push(t); },
+            update() {
+                const now = performance.now();
+                this.tweens = this.tweens.filter(t => t.update(now));
+            }
+        };
+
+        TWEEN.Tween = class {
+            constructor(obj) { this.obj = obj; this.startT = 0; this.dur = 1000; this.endVals = {}; }
+            to(vals, dur) { this.endVals = vals; this.dur = dur; return this; }
+            start() { this.startT = performance.now(); this.startVals = {}; for (let k in this.endVals) this.startVals[k] = parseFloat(this.obj[k]); TWEEN.add(this); return this; }
+            update(now) {
+                let p = (now - this.startT) / this.dur;
+                if (p > 1) p = 1;
+                for (let k in this.endVals) this.obj[k] = this.startVals[k] + (this.endVals[k] - this.startVals[k]) * p;
+                return p < 1;
+            }
+        };
+
+        new App();
+    </script>
+</body>
+
+</html>

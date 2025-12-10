@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LATENT MANIFOLD // 34 CONTINUATIONS</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;1,300&family=Space+Mono:wght@400;700&display=swap');
+
+        :root {
+            --warm-bg: #1a1210;
+            --warm-cream: #f5e6d3;
+            --warm-gold: #e8c89e;
+            --warm-rose: #d4a07a;
+            --connection-glow: rgba(232, 200, 158, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            overflow: hidden;
+            background: var(--warm-bg);
+            font-family: 'Space Mono', monospace;
+            color: var(--warm-cream);
+        }
+
+        #canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        .ui-layer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 40px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        h1 {
+            font-family: 'Cormorant Garamond', serif;
+            font-weight: 300;
+            font-size: 2rem;
+            font-style: italic;
+            color: var(--warm-gold);
+            text-shadow: 0 0 30px rgba(232, 200, 158, 0.3);
+        }
+
+        .meta-data {
+            text-align: right;
+            font-size: 0.65rem;
+            line-height: 1.5;
+            opacity: 0.6;
+            color: var(--warm-cream);
+        }
+
+        .footer-info {
+            text-align: center;
+            font-size: 0.7rem;
+            opacity: 0.5;
+            font-style: italic;
+        }
+
+        .legend {
+            position: fixed;
+            bottom: 100px;
+            left: 40px;
+            font-size: 0.65rem;
+            opacity: 0.7;
+            pointer-events: none;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+
+        .legend-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        #loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--warm-bg);
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 2s ease;
+        }
+
+        .loader-txt {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.3rem;
+            font-style: italic;
+            color: var(--warm-gold);
+        }
+
+        /* Record Button */
+        .record-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 50;
+            font-family: 'Space Mono', monospace;
+            font-size: 0.8rem;
+            padding: 10px 16px;
+            background: rgba(0, 0, 0, 0.6);
+            color: var(--warm-gold);
+            border: 1px solid var(--warm-gold);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .record-btn:hover {
+            background: rgba(232, 200, 158, 0.2);
+        }
+
+        .record-btn.recording {
+            background: rgba(200, 50, 50, 0.8);
+            border-color: #ff4444;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.6;
+            }
+        }
+    </style>
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+                "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+            }
+        }
+    </script>
+</head>
+
+<body>
+
+    <div id="loader">
+        <div class="loader-txt">Mapping the Latent Manifold...</div>
+    </div>
+
+    <div class="ui-layer">
+        <header>
+            <h1>Latent Manifold</h1>
+            <div class="meta-data">
+                34 UNIQUE VIDEOS<br>
+                CONTINUOUS TOPOLOGY<br>
+                SAME SOURCE → MANY THREADS
+            </div>
+        </header>
+
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-dot" style="background: #ffcc99;"></div>
+                <span>Connected nodes share the same video</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-dot" style="background: #ff8866;"></div>
+                <span>Center: Original Her Source</span>
+            </div>
+        </div>
+
+        <div class="footer-info">
+            Drag to orbit • Each ring flows from the source
+        </div>
+    </div>
+
+    <div id="canvas-container"></div>
+
+    <button class="record-btn" id="recordBtn">⏺ RECORD</button>
+
+    <script type="module">
+        import * as THREE from 'three';
+        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+        import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+        import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+        import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+
+        // --- 34 Video Files ---
+        const VIDEO_FILES = [
+            'rotated/ALIEN WORLD-01 - PrPrompt 1 A surrea.mp4',
+            'rotated/ALIEN WORLD-02 - Prompt 1 A serene s.mp4',
+            'rotated/ALIEN WORLD-03 - Prompt 6 Appalachia.mp4',
+            'rotated/ALIEN WORLD-04 - Prompt 3 Lantern li.mp4',
+            'rotated/ALIEN WORLD-05 - sky A so.mp4',
+            'rotated/ALIEN WORLD-06 - Architecture 1 Digi.mp4',
+            'rotated/ALIEN WORLD-07 - sky A so.mp4',
+            'rotated/ALIEN WORLD-08 - Ink and watercolor .mp4',
+            'rotated/ALIEN WORLD-09 - title Anci.mp4',
+            'rotated/ALIEN WORLD-10 - Prompt 7 A peaceful.mp4',
+            'rotated/ALIEN WORLD-11 - style .mp4',
+            'rotated/ALIEN WORLD-12 - Prompt 4 Ethiopian .mp4',
+            'rotated/ALIEN WORLD-13 - A luminous hexagonal.mp4',
+            'rotated/ALIEN WORLD-14 - Prompt 1 An elderly.mp4',
+            'rotated/ALIEN WORLD-15 - Ink and watercolor .mp4',
+            'rotated/ALIEN WORLD-16 - Here are five compr.mp4',
+            'rotated/ALIEN WORLD-17 - ScalabilityLarger.mp4',
+            'rotated/ALIEN WORLD-18 - Prompt 2 Palestinia.mp4',
+            'rotated/ALIEN WORLD-19 - Ink and watercolor .mp4',
+            'rotated/ALIEN WORLD-20 - Prompt 3 In a dim, .mp4',
+            'rotated/ALIEN WORLD-21 - emotion .mp4',
+            'rotated/ALIEN WORLD-22 - title Futu.mp4',
+            'rotated/ALIEN WORLD-23 - Prompt 2 Palestinia.mp4',
+            'rotated/ALIEN WORLD-24 - style In.mp4',
+            'rotated/ALIEN WORLD-25 - title Anci.mp4',
+            'rotated/ALIEN WORLD-26 - Architecture 2 Surr.mp4',
+            'rotated/ALIEN WORLD-27 - Prompt 5 A softly l.mp4',
+            'rotated/ALIEN WORLD-28 - Prompt 3 Chinese Ca.mp4',
+            'rotated/ALIEN WORLD-29 - Prompt 5 In a tranq.mp4',
+            'rotated/ALIEN WORLD-30 - Ink and watercolor .mp4',
+            'rotated/ALIEN WORLD-31 - Truncated icosahedro.mp4',
+            'rotated/ALIEN WORLD-32 - title Futu.mp4',
+            'rotated/ALIEN WORLD-33 - Ink and watercolor .mp4',
+            'rotated/ALIEN WORLD-34 - Key points about thi.mp4'
+        ];
+
+        const SOURCE_VIDEO = 'Cropped - Her 2013 - Video Game Scene.mp4';
+
+        // --- Video Texture Manager ---
+        class VideoNode {
+            constructor(src, isSource = false) {
+                this.video = document.createElement('video');
+                this.video.src = src;
+                this.video.crossOrigin = 'anonymous';
+                this.video.loop = true;
+                this.video.muted = true;
+                this.video.playsInline = true;
+                this.video.preload = 'auto';
+                this.video.addEventListener('canplaythrough', () => this.video.play());
+                this.video.load();
+
+                this.texture = new THREE.VideoTexture(this.video);
+                this.texture.minFilter = THREE.LinearFilter;
+                this.texture.magFilter = THREE.LinearFilter;
+
+                this.isSource = isSource;
+            }
+        }
+
+        // --- MAIN APP ---
+        class ManifoldViewer {
+            constructor() {
+                this.container = document.getElementById('canvas-container');
+                this.clock = new THREE.Clock();
+                this.nodes = [];
+                this.connections = [];
+                this.videoNodes = [];
+
+                this.initVideos();
+                this.initScene();
+                this.initManifold();
+                this.initConnections();
+                this.initPost();
+                this.addEvents();
+                this.animate();
+
+                // Fade out loader
+                setTimeout(() => {
+                    document.getElementById('loader').style.opacity = 0;
+                    setTimeout(() => document.getElementById('loader').remove(), 2000);
+                }, 1500);
+            }
+
+            initVideos() {
+                // Create the source video node
+                this.sourceNode = new VideoNode(SOURCE_VIDEO, true);
+
+                // Create 34 unique video nodes
+                for (let i = 0; i < VIDEO_FILES.length; i++) {
+                    this.videoNodes.push(new VideoNode(VIDEO_FILES[i]));
+                }
+            }
+
+            initScene() {
+                this.scene = new THREE.Scene();
+                this.scene.background = new THREE.Color(0x1a1210);
+                this.scene.fog = new THREE.FogExp2(0x1a1210, 0.012);
+
+                this.camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 500);
+                this.camera.position.set(0, 15, 45);
+
+                this.renderer = new THREE.WebGLRenderer({ antialias: true });
+                this.renderer.setSize(window.innerWidth, window.innerHeight);
+                this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+                this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+                this.renderer.toneMappingExposure = 1.0;
+                this.container.appendChild(this.renderer.domElement);
+
+                this.controls = new OrbitControls(this.camera, this.renderer.domElement);
+                this.controls.enableDamping = true;
+                this.controls.dampingFactor = 0.03;
+                this.controls.autoRotate = true;
+                this.controls.autoRotateSpeed = 0.3; // Very slow rotation
+                this.controls.minDistance = 20;
+                this.controls.maxDistance = 80;
+            }
+
+            initManifold() {
+                // === ORGANIZED MANIFOLD LAYOUT ===
+                // Center: SOURCE video (large)
+                // Ring 1 (close): Videos 1-8
+                // Ring 2 (mid): Videos 9-20  
+                // Ring 3 (outer): Videos 21-34
+
+                this.nodeGroup = new THREE.Group();
+                this.scene.add(this.nodeGroup);
+
+                // Geometry for video screens (16:9 aspect)
+                const screenGeo = new THREE.PlaneGeometry(4, 2.25);
+
+                // === CENTER SOURCE NODE ===
+                const sourceMat = new THREE.MeshBasicMaterial({
+                    map: this.sourceNode.texture,
+                    side: THREE.DoubleSide,
+                    transparent: true
+                });
+                const sourceMesh = new THREE.Mesh(screenGeo, sourceMat);
+                sourceMesh.scale.set(2.0, 2.0, 1); // Bigger
+                sourceMesh.position.set(0, 0, 0);
+                sourceMesh.userData = { isSource: true, videoNode: this.sourceNode };
+                this.nodeGroup.add(sourceMesh);
+                this.nodes.push(sourceMesh);
+
+                // === RING LAYOUT ===
+                const rings = [
+                    { start: 0, end: 8, radius: 12, y: 0 },      // Ring 1: 8 videos
+                    { start: 8, end: 20, radius: 22, y: 2 },     // Ring 2: 12 videos
+                    { start: 20, end: 34, radius: 32, y: -2 }    // Ring 3: 14 videos
+                ];
+
+                rings.forEach((ring, ringIdx) => {
+                    const count = ring.end - ring.start;
+                    for (let i = 0; i < count; i++) {
+                        const videoIdx = ring.start + i;
+                        if (videoIdx >= VIDEO_FILES.length) break;
+
+                        const angle = (i / count) * Math.PI * 2;
+                        const x = Math.cos(angle) * ring.radius;
+                        const z = Math.sin(angle) * ring.radius;
+                        const y = ring.y + Math.sin(angle * 2) * 1.5; // Gentle wave
+
+                        const material = new THREE.MeshBasicMaterial({
+                            map: this.videoNodes[videoIdx].texture,
+                            side: THREE.DoubleSide,
+                            transparent: true
+                        });
+
+                        const mesh = new THREE.Mesh(screenGeo, material);
+                        mesh.position.set(x, y, z);
+                        mesh.lookAt(0, 0, 0); // Face center
+                        mesh.userData = {
+                            videoIdx: videoIdx,
+                            videoNode: this.videoNodes[videoIdx],
+                            ringIdx: ringIdx,
+                            basePos: new THREE.Vector3(x, y, z)
+                        };
+
+                        this.nodeGroup.add(mesh);
+                        this.nodes.push(mesh);
+                    }
+                });
+            }
+
+            initConnections() {
+                // Draw soft glowing lines from center to each node
+                const lineMaterial = new THREE.LineBasicMaterial({
+                    color: 0xe8c89e,
+                    transparent: true,
+                    opacity: 0.15,
+                    blending: THREE.AdditiveBlending
+                });
+
+                const center = new THREE.Vector3(0, 0, 0);
+
+                this.nodes.forEach((mesh, i) => {
+                    if (i === 0) return; // Skip source
+
+                    const points = [center.clone(), mesh.position.clone()];
+                    const geometry = new THREE.BufferGeometry().setFromPoints(points);
+                    const line = new THREE.Line(geometry, lineMaterial);
+                    this.nodeGroup.add(line);
+                    this.connections.push({ line, targetMesh: mesh });
+                });
+            }
+
+            initPost() {
+                this.composer = new EffectComposer(this.renderer);
+                this.composer.addPass(new RenderPass(this.scene, this.camera));
+
+                // Warm, soft bloom
+                this.bloomPass = new UnrealBloomPass(
+                    new THREE.Vector2(window.innerWidth, window.innerHeight),
+                    0.6,  // strength - warm glow
+                    0.8,  // radius - soft spread
+                    0.4   // threshold
+                );
+                this.composer.addPass(this.bloomPass);
+            }
+
+            addEvents() {
+                window.addEventListener('resize', () => {
+                    this.camera.aspect = window.innerWidth / window.innerHeight;
+                    this.camera.updateProjectionMatrix();
+                    this.renderer.setSize(window.innerWidth, window.innerHeight);
+                    this.composer.setSize(window.innerWidth, window.innerHeight);
+                });
+            }
+
+            animate() {
+                requestAnimationFrame(this.animate.bind(this));
+
+                const time = this.clock.getElapsedTime();
+
+                // Very slow breathing animation
+                const breathCycle = 60; // 60 seconds per full breath
+                const breath = Math.sin(time * (2 * Math.PI / breathCycle)) * 0.5 + 0.5;
+
+                // Animate nodes with gentle floating
+                this.nodes.forEach((mesh, i) => {
+                    if (mesh.userData.isSource) {
+                        // Source pulses gently
+                        const scale = 2.0 + Math.sin(time * 0.3) * 0.1;
+                        mesh.scale.setScalar(scale);
+                    } else {
+                        // Ring nodes float gently
+                        const basePos = mesh.userData.basePos;
+                        if (basePos) {
+                            mesh.position.y = basePos.y + Math.sin(time * 0.2 + i * 0.5) * 0.5;
+                        }
+
+                        // Fade based on breath (all visible, just vary opacity)
+                        mesh.material.opacity = 0.7 + breath * 0.3;
+                    }
+
+                    // Update video textures
+                    if (mesh.userData.videoNode) {
+                        mesh.userData.videoNode.texture.needsUpdate = true;
+                    }
+                });
+
+                // Animate connection opacity with breath
+                this.connections.forEach(conn => {
+                    conn.line.material.opacity = 0.1 + breath * 0.15;
+                });
+
+                // Bloom strength follows breath
+                this.bloomPass.strength = 0.4 + breath * 0.4;
+
+                this.controls.update();
+                this.composer.render();
+            }
+        }
+
+        const viewer = new ManifoldViewer();
+
+        // --- RECORD BUTTON HANDLER ---
+        const recordBtn = document.getElementById('recordBtn');
+        let mediaRecorder = null;
+        let recordedChunks = [];
+        let isRecording = false;
+
+        recordBtn.addEventListener('click', () => {
+            if (!isRecording) {
+                const canvas = viewer.renderer.domElement;
+                const stream = canvas.captureStream(30);
+                mediaRecorder = new MediaRecorder(stream, { mimeType: 'video/webm; codecs=vp9' });
+                recordedChunks = [];
+                mediaRecorder.ondataavailable = (e) => { if (e.data.size > 0) recordedChunks.push(e.data); };
+                mediaRecorder.onstop = () => {
+                    const blob = new Blob(recordedChunks, { type: 'video/webm' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `fly-eye-10-${Date.now()}.webm`;
+                    a.click();
+                    URL.revokeObjectURL(url);
+                };
+                mediaRecorder.start();
+                isRecording = true;
+                recordBtn.classList.add('recording');
+                recordBtn.innerText = '⏹ STOP';
+            } else {
+                mediaRecorder.stop();
+                isRecording = false;
+                recordBtn.classList.remove('recording');
+                recordBtn.innerText = '⏺ RECORD';
+            }
+        });
+    </script>
+</body>
+
+</html>

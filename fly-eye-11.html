@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>THE WEIGHT OF 641 // CONTINUOUS MANIFOLD</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;1,300&family=Montserrat:wght@300;400;500&family=Space+Mono:wght@400&display=swap');
+
+        :root {
+            /* Scarcity: Paper & Ink */
+            --paper: #f7f2e8;
+            --ink: #2a2a2a;
+            --highlight: #d14a4a;
+
+            /* Abundance: Warm Void & Gold */
+            --void: #1a0808;
+            --gold: #ffccaa;
+            --rose: #ff8866;
+
+            --anim-speed: 2s ease-in-out;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            overflow: hidden;
+            background: var(--paper);
+            color: var(--ink);
+            font-family: 'Montserrat', sans-serif;
+            transition: background var(--anim-speed), color var(--anim-speed);
+        }
+
+        body.mode-abundance {
+            background: var(--void);
+            color: var(--gold);
+        }
+
+        #canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        /* --- UI --- */
+        .ui-layer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 40px;
+        }
+
+        /* Semantic Background */
+        #semantic-stream {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0.04;
+            pointer-events: none;
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-size: 24px;
+            line-height: 1.6;
+            text-align: center;
+            padding: 10%;
+            transition: opacity 1s;
+        }
+
+        body.mode-abundance #semantic-stream {
+            opacity: 0.08;
+            color: var(--rose);
+            text-shadow: 0 0 20px var(--rose);
+        }
+
+        /* Header */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        h1 {
+            font-family: 'Cormorant Garamond', serif;
+            font-weight: 300;
+            font-size: 2rem;
+            letter-spacing: 0.05em;
+            font-style: italic;
+        }
+
+        .meta-data {
+            text-align: right;
+            font-family: 'Space Mono', monospace;
+            font-size: 0.75rem;
+            line-height: 1.5;
+            opacity: 0.6;
+        }
+
+        /* Slider Controls */
+        .interaction-zone {
+            position: absolute;
+            bottom: 50px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 400px;
+            pointer-events: all;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .record-btn {
+            position: fixed;
+            bottom: 40px;
+            right: 40px;
+            padding: 10px 20px;
+            background: rgba(209, 74, 74, 0.8);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-family: 'Space Mono', monospace;
+            font-size: 0.7rem;
+            cursor: pointer;
+            pointer-events: all;
+            z-index: 20;
+            transition: all 0.3s;
+        }
+
+        .record-btn:hover {
+            background: rgba(209, 74, 74, 1);
+            transform: scale(1.05);
+        }
+
+        .record-btn.recording {
+            background: #ff4444;
+            animation: recordPulse 1s infinite;
+        }
+
+        @keyframes recordPulse {
+
+            0%,
+            100% {
+                box-shadow: 0 0 0 0 rgba(255, 68, 68, 0.4);
+            }
+
+            50% {
+                box-shadow: 0 0 0 10px rgba(255, 68, 68, 0);
+            }
+        }
+
+        .labels {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            font-family: 'Space Mono', monospace;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            opacity: 0.5;
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 2px;
+            background: rgba(0, 0, 0, 0.1);
+            outline: none;
+            transition: background 1s;
+        }
+
+        body.mode-abundance input[type="range"] {
+            background: rgba(255, 200, 180, 0.2);
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--highlight);
+            cursor: pointer;
+            box-shadow: 0 0 0 4px rgba(209, 74, 74, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        body.mode-abundance input[type="range"]::-webkit-slider-thumb {
+            background: var(--gold);
+            box-shadow: 0 0 0 4px rgba(255, 204, 170, 0.1), 0 0 20px var(--rose);
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.5);
+        }
+
+        /* Loader */
+        #loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--paper);
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 2s ease;
+        }
+
+        .loader-txt {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.2rem;
+            color: var(--highlight);
+            animation: pulse 3s infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 0.5;
+            }
+
+            50% {
+                opacity: 1;
+            }
+        }
+    </style>
+    <!-- Import Three.js -->
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+                "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+            }
+        }
+    </script>
+</head>
+
+<body>
+
+    <div id="loader">
+        <div class="loader-txt">Warming Up Latent Space...</div>
+    </div>
+
+    <div id="semantic-stream">
+        The heart isn’t like a box that gets filled up. It expands the more you love. I’m different from you. This
+        doesn’t make me love you any less. It actually makes me love you more.
+    </div>
+
+    <div class="ui-layer">
+        <header>
+            <h1>THEM 641</h1>
+            <div class="meta-data">
+                <span id="state-disp">SCARCITY</span><br>
+                <span id="conn-disp">1 THREAD</span>
+            </div>
+        </header>
+
+        <div class="interaction-zone">
+            <div class="labels">
+                <span>Cinema</span>
+                <span>Manifold</span>
+            </div>
+            <input type="range" id="weightSlider" min="0" max="1" step="0.001" value="0">
+        </div>
+        <button id="soundBtn"
+            style="position:fixed; bottom:20px; left:20px; font-family:monospace; font-size:0.8rem; padding:8px 12px; background:rgba(0,0,0,0.6); color:#ffcc99; border:1px solid #ffcc99; border-radius:4px; cursor:pointer; z-index:50;">🔇
+            SOUND OFF</button>
+    </div>
+
+    <button class="record-btn" id="recordBtn">⏺ RECORD</button>
+
+    <div id="canvas-container"></div>
+
+    <script type="module">
+        import * as THREE from 'three';
+        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+        import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+        import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+        import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+        import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+
+        // --- CONFIGURATION ---
+        const CONFIG = {
+            nodeCount: 34,
+            sphereRadius: 14,    // TIGHTER sphere
+            screenW: 4.8,
+            screenH: 2.7,
+            connectionDist: 6.0, // Tighter connections
+            autoSpeed: 0.0003,
+            phantomCount: 607    // The unseen others (641 - 34)
+        };
+
+        const STATE = {
+            weight: 0.0,
+            targetWeight: 0.0,
+            autoPlay: true,
+            isRecording: false
+        };
+
+        // --- 34 Video Files ---
+        const VIDEO_FILES = [
+            'rotated/ALIEN WORLD-01 - PrPrompt 1 A surrea.mp4',
+            'rotated/ALIEN WORLD-02 - Prompt 1 A serene s.mp4',
+            'rotated/ALIEN WORLD-03 - Prompt 6 Appalachia.mp4',
+            'rotated/ALIEN WORLD-04 - Prompt 3 Lantern li.mp4',
+            'rotated/ALIEN WORLD-05 - sky A so.mp4',
+            'rotated/ALIEN WORLD-06 - Architecture 1 Digi.mp4',
+            'rotated/ALIEN WORLD-07 - sky A so.mp4',
+            'rotated/ALIEN WORLD-08 - Ink and watercolor .mp4',
+            'rotated/ALIEN WORLD-09 - title Anci.mp4',
+            'rotated/ALIEN WORLD-10 - Prompt 7 A peaceful.mp4',
+            'rotated/ALIEN WORLD-11 - style .mp4',
+            'rotated/ALIEN WORLD-12 - Prompt 4 Ethiopian .mp4',
+            'rotated/ALIEN WORLD-13 - A luminous hexagonal.mp4',
+            'rotated/ALIEN WORLD-14 - Prompt 1 An elderly.mp4',
+            'rotated/ALIEN WORLD-15 - Ink and watercolor .mp4',
+            'rotated/ALIEN WORLD-16 - Here are five compr.mp4',
+            'rotated/ALIEN WORLD-17 - ScalabilityLarger.mp4',
+            'rotated/ALIEN WORLD-18 - Prompt 2 Palestinia.mp4',
+            'rotated/ALIEN WORLD-19 - Ink and watercolor .mp4',
+            'rotated/ALIEN WORLD-20 - Prompt 3 In a dim, .mp4',
+            'rotated/ALIEN WORLD-21 - emotion .mp4',
+            'rotated/ALIEN WORLD-22 - title Futu.mp4',
+            'rotated/ALIEN WORLD-23 - Prompt 2 Palestinia.mp4',
+            'rotated/ALIEN WORLD-24 - style In.mp4',
+            'rotated/ALIEN WORLD-25 - title Anci.mp4',
+            'rotated/ALIEN WORLD-26 - Architecture 2 Surr.mp4',
+            'rotated/ALIEN WORLD-27 - Prompt 5 A softly l.mp4',
+            'rotated/ALIEN WORLD-28 - Prompt 3 Chinese Ca.mp4',
+            'rotated/ALIEN WORLD-29 - Prompt 5 In a tranq.mp4',
+            'rotated/ALIEN WORLD-30 - Ink and watercolor .mp4',
+            'rotated/ALIEN WORLD-31 - Truncated icosahedro.mp4',
+            'rotated/ALIEN WORLD-32 - title Futu.mp4',
+            'rotated/ALIEN WORLD-33 - Ink and watercolor .mp4',
+            'rotated/ALIEN WORLD-34 - Key points about thi.mp4'
+        ];
+
+        const SOURCE_VIDEO = 'Cropped - Her 2013 - Video Game Scene.mp4';
+
+        // --- Video Texture Class ---
+        class VideoTexture {
+            constructor(src) {
+                this.video = document.createElement('video');
+                this.video.src = src;
+                this.video.crossOrigin = 'anonymous';
+                this.video.loop = true;
+                this.video.muted = true;
+                this.video.playsInline = true;
+                this.video.preload = 'auto';
+                this.video.addEventListener('canplaythrough', () => this.video.play());
+                this.video.load();
+
+                this.texture = new THREE.VideoTexture(this.video);
+                this.texture.minFilter = THREE.LinearFilter;
+                this.texture.magFilter = THREE.LinearFilter;
+            }
+
+            update() {
+                if (this.video.readyState >= 2) {
+                    this.texture.needsUpdate = true;
+                }
+            }
+        }
+
+        // --- 2. Custom Warmth/Grain Shader ---
+        const WarmthShader = {
+            uniforms: {
+                "tDiffuse": { value: null },
+                "amount": { value: 0.0 }, // Weight
+                "time": { value: 0.0 }
+            },
+            vertexShader: `
+                varying vec2 vUv;
+                void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }
+            `,
+            fragmentShader: `
+                uniform sampler2D tDiffuse;
+                uniform float amount;
+                uniform float time;
+                varying vec2 vUv;
+
+                float rand(vec2 co){
+                    return fract(sin(dot(co.xy ,vec2(12.9898,78.233))) * 43758.5453);
+                }
+
+                void main() {
+                    vec4 color = texture2D(tDiffuse, vUv);
+                    
+                    // 1. Warm Color Grade (Sepia-ish)
+                    vec3 warm = vec3(1.1, 1.0, 0.9); // Gold tint
+                    color.rgb = mix(color.rgb, color.rgb * warm, amount * 0.5);
+
+                    // 2. Film Grain
+                    float grain = rand(vUv * time) * 0.1 * amount;
+                    color.rgb -= grain;
+
+                    // 3. Vignette
+                    float dist = distance(vUv, vec2(0.5));
+                    color.rgb *= smoothstep(0.8, 0.2, dist * (0.5 + amount * 0.5));
+
+                    gl_FragColor = color;
+                }
+            `
+        };
+
+        // --- MAIN APP ---
+        class App {
+            constructor() {
+                this.container = document.getElementById('canvas-container');
+                this.clock = new THREE.Clock();
+                this.slider = document.getElementById('weightSlider');
+                this.nodes = [];
+
+                this.initScene();
+                this.initLattice();
+                this.initPhantoms();  // The 607 unseen others
+                this.initConnections();
+                this.initPost();
+                this.addEvents();
+                this.animate();
+
+                setTimeout(() => {
+                    document.getElementById('loader').style.opacity = 0;
+                    setTimeout(() => document.getElementById('loader').remove(), 2000);
+                }, 1000);
+            }
+
+            initScene() {
+                this.scene = new THREE.Scene();
+                this.scene.background = new THREE.Color(0xf7f2e8); // Paper
+                this.scene.fog = new THREE.FogExp2(0xf7f2e8, 0.02);
+
+                this.camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+                this.camera.position.set(0, 0, 25);
+
+                this.renderer = new THREE.WebGLRenderer({ antialias: true });
+                this.renderer.setSize(window.innerWidth, window.innerHeight);
+                this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+                this.container.appendChild(this.renderer.domElement);
+
+                this.controls = new OrbitControls(this.camera, this.renderer.domElement);
+                this.controls.enableDamping = true;
+                this.controls.dampingFactor = 0.05;
+                this.controls.enableZoom = false;
+            }
+
+            initLattice() {
+                this.nodeGroup = new THREE.Group();
+                this.scene.add(this.nodeGroup);
+
+                const geometry = new THREE.PlaneGeometry(CONFIG.screenW, CONFIG.screenH);
+
+                for (let i = 0; i < CONFIG.nodeCount; i++) {
+                    // Use real video files
+                    const videoSrc = i === 0 ? SOURCE_VIDEO : VIDEO_FILES[(i - 1) % VIDEO_FILES.length];
+                    const video = new VideoTexture(videoSrc);
+
+                    const material = new THREE.MeshBasicMaterial({
+                        map: video.texture,
+                        side: THREE.DoubleSide
+                    });
+
+                    const mesh = new THREE.Mesh(geometry, material);
+
+                    // --- POSITIONING LOGIC ---
+
+                    // FLIPPED CONCEPT:
+                    // Scarcity: Hero FRONT, others hidden behind
+                    // Abundance: Hero fades to BACK, others come FORWARD
+
+                    if (i === 0) {
+                        // HERO: Front at scarcity, fades to back at abundance
+                        const heroScarcityPos = new THREE.Vector3(0, 0, 8);  // In front
+                        const heroAbundancePos = new THREE.Vector3(0, 0, -15); // Far behind
+                        mesh.userData = {
+                            video: video,
+                            sPos: heroScarcityPos,
+                            aPos: heroAbundancePos,
+                            idx: i,
+                            isHero: true
+                        };
+                        mesh.position.copy(heroScarcityPos);
+                        // Store reference for sound control
+                        this.heroVideo = video;
+                    } else {
+                        // OTHERS: Hidden behind at scarcity, come forward at abundance
+                        // Scarcity: stacked behind hero
+                        const scarcityPos = new THREE.Vector3(
+                            (Math.random() - 0.5) * 4,
+                            (Math.random() - 0.5) * 3,
+                            -8 - i * 0.3  // Behind hero, spread out
+                        );
+
+                        // Abundance: Fibonacci Sphere IN FRONT (no offset)
+                        const phi = Math.acos(-1 + (2 * i) / CONFIG.nodeCount);
+                        const theta = Math.sqrt(CONFIG.nodeCount * Math.PI) * phi;
+
+                        const abundancePos = new THREE.Vector3(
+                            CONFIG.sphereRadius * Math.cos(theta) * Math.sin(phi),
+                            CONFIG.sphereRadius * Math.sin(theta) * Math.sin(phi),
+                            CONFIG.sphereRadius * Math.cos(phi)  // No offset - in front!
+                        );
+
+                        mesh.userData = {
+                            video: video,
+                            sPos: scarcityPos,
+                            aPos: abundancePos,
+                            idx: i,
+                            isHero: false
+                        };
+
+                        mesh.position.copy(scarcityPos);
+                    }
+
+                    this.nodeGroup.add(mesh);
+                    this.nodes.push(mesh);
+                }
+            }
+
+            initConnections() {
+                // The "Manifold" lines
+                // We create a line geometry that connects nodes based on proximity
+                // This geometry will be updated every frame in Abundance mode
+
+                const material = new THREE.LineBasicMaterial({
+                    color: 0xff8866, // Rose
+                    transparent: true,
+                    opacity: 0.0,
+                    blending: THREE.AdditiveBlending
+                });
+
+                // We'll use a pool of lines
+                const maxConnections = CONFIG.nodeCount * 4;
+                const geometry = new THREE.BufferGeometry();
+                const positions = new Float32Array(maxConnections * 6); // 2 points * 3 coords
+                geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+
+                this.lines = new THREE.LineSegments(geometry, material);
+                this.scene.add(this.lines);
+            }
+
+            initPhantoms() {
+                // === THE 607 UNSEEN OTHERS ===
+                // Particle cloud that implies the presence of 641-34=607 more threads
+                // Fades in only during abundance mode
+
+                const phantomGeo = new THREE.BufferGeometry();
+                const positions = [];
+                const colors = [];
+
+                const color1 = new THREE.Color(0xffcc99); // Warm gold
+                const color2 = new THREE.Color(0xff8866); // Rose
+
+                for (let i = 0; i < CONFIG.phantomCount; i++) {
+                    // Distribute in a hollow sphere shell around the 34
+                    const r = CONFIG.sphereRadius * (1.5 + Math.random() * 1.0); // Outer shell
+                    const theta = Math.random() * Math.PI * 2;
+                    const phi = Math.acos(2 * Math.random() - 1);
+
+                    positions.push(
+                        r * Math.sin(phi) * Math.cos(theta),
+                        r * Math.sin(phi) * Math.sin(theta),
+                        r * Math.cos(phi)
+                    );
+
+                    const mixed = color1.clone().lerp(color2, Math.random());
+                    colors.push(mixed.r, mixed.g, mixed.b);
+                }
+
+                phantomGeo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+                phantomGeo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+
+                // Create soft orb texture
+                const canvas = document.createElement('canvas');
+                canvas.width = 64;
+                canvas.height = 64;
+                const ctx = canvas.getContext('2d');
+                const grad = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+                grad.addColorStop(0, 'rgba(255,220,200,1)');
+                grad.addColorStop(0.3, 'rgba(255,180,150,0.5)');
+                grad.addColorStop(1, 'rgba(0,0,0,0)');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, 64, 64);
+                const orbTexture = new THREE.CanvasTexture(canvas);
+
+                const phantomMat = new THREE.PointsMaterial({
+                    size: 0.4,
+                    map: orbTexture,
+                    vertexColors: true,
+                    transparent: true,
+                    opacity: 0.0,  // Starts invisible
+                    blending: THREE.AdditiveBlending,
+                    depthWrite: false
+                });
+
+                this.phantoms = new THREE.Points(phantomGeo, phantomMat);
+                this.scene.add(this.phantoms);
+            }
+
+            initPost() {
+                this.composer = new EffectComposer(this.renderer);
+                this.composer.addPass(new RenderPass(this.scene, this.camera));
+
+                // 1. Bloom (Soft Glow)
+                this.bloomPass = new UnrealBloomPass(
+                    new THREE.Vector2(window.innerWidth, window.innerHeight),
+                    0.0, 0.4, 0.85
+                );
+                this.composer.addPass(this.bloomPass);
+
+                // 2. Custom Warmth Pass
+                this.warmthPass = new ShaderPass(WarmthShader);
+                this.composer.addPass(this.warmthPass);
+            }
+
+            addEvents() {
+                window.addEventListener('resize', () => {
+                    this.camera.aspect = window.innerWidth / window.innerHeight;
+                    this.camera.updateProjectionMatrix();
+                    this.renderer.setSize(window.innerWidth, window.innerHeight);
+                    this.composer.setSize(window.innerWidth, window.innerHeight);
+                });
+
+                const slider = document.getElementById('weightSlider');
+
+                const stopAuto = () => { STATE.autoPlay = false; };
+                slider.addEventListener('mousedown', stopAuto);
+                slider.addEventListener('touchstart', stopAuto);
+
+                slider.addEventListener('input', (e) => {
+                    STATE.targetWeight = parseFloat(e.target.value);
+                    this.updateUI(STATE.targetWeight);
+                });
+
+                // --- RECORDING ---
+                const recordBtn = document.getElementById('recordBtn');
+                let mediaRecorder = null;
+                let recordedChunks = [];
+
+                recordBtn.addEventListener('click', () => {
+                    if (!STATE.isRecording) {
+                        // Start recording
+                        const canvas = this.renderer.domElement;
+                        const stream = canvas.captureStream(30);
+                        mediaRecorder = new MediaRecorder(stream, { mimeType: 'video/webm; codecs=vp9' });
+                        recordedChunks = [];
+
+                        mediaRecorder.ondataavailable = (e) => {
+                            if (e.data.size > 0) recordedChunks.push(e.data);
+                        };
+
+                        mediaRecorder.onstop = () => {
+                            const blob = new Blob(recordedChunks, { type: 'video/webm' });
+                            const url = URL.createObjectURL(blob);
+                            const a = document.createElement('a');
+                            a.href = url;
+                            a.download = `fly-eye-11-${Date.now()}.webm`;
+                            a.click();
+                            URL.revokeObjectURL(url);
+                        };
+
+                        mediaRecorder.start();
+                        STATE.isRecording = true;
+                        recordBtn.classList.add('recording');
+                        recordBtn.innerText = '⏹ STOP';
+                    } else {
+                        // Stop recording
+                        mediaRecorder.stop();
+                        STATE.isRecording = false;
+                        recordBtn.classList.remove('recording');
+                        recordBtn.innerText = '⏺ RECORD';
+                    }
+                });
+
+                // --- SOUND TOGGLE ---
+                const soundBtn = document.getElementById('soundBtn');
+                let soundOn = false;
+                soundBtn.addEventListener('click', () => {
+                    soundOn = !soundOn;
+                    // Toggle hero video sound
+                    if (this.heroVideo) {
+                        this.heroVideo.video.muted = !soundOn;
+                    }
+                    soundBtn.innerText = soundOn ? '\ud83d\udd0a SOUND ON' : '\ud83d\udd07 SOUND OFF';
+                    soundBtn.style.background = soundOn ? 'rgba(100,60,20,0.8)' : 'rgba(0,0,0,0.6)';
+                });
+            }
+
+            updateUI(w) {
+                if (w > 0.5) {
+                    document.body.classList.add('mode-abundance');
+                    document.getElementById('state-disp').innerText = "ABUNDANCE";
+                    document.getElementById('conn-disp').innerText = "CONTINUOUS";
+                } else {
+                    document.body.classList.remove('mode-abundance');
+                    document.getElementById('state-disp').innerText = "SCARCITY";
+                    document.getElementById('conn-disp').innerText = "SINGULAR";
+                }
+            }
+
+            animate() {
+                requestAnimationFrame(this.animate.bind(this));
+
+                const time = this.clock.getElapsedTime();
+
+                // --- 1. Auto-Breathing with DWELL at ABUNDANCE ---
+                if (STATE.autoPlay) {
+                    // Modified sine that dwells at TOP (abundance)
+                    // Spend more time at w=1 so we can watch the 33 others
+                    const rawSine = Math.sin(time * 0.2); // Slow cycle
+                    // Transform: dwell at top, quick rise/fall
+                    const breath = rawSine < 0
+                        ? 1.0 - Math.pow(Math.abs(rawSine), 0.5)  // Quick drop when negative
+                        : 1.0;  // Dwell at 1.0 when positive
+                    STATE.targetWeight = breath;
+                    this.slider.value = STATE.targetWeight;
+                    this.updateUI(STATE.targetWeight);
+                }
+
+                // VERY slow weight interpolation - contemplative
+                STATE.weight += (STATE.targetWeight - STATE.weight) * 0.008; // Much slower
+                const w = STATE.weight;
+
+                // --- 2. Atmosphere Updates ---
+                // Warm paper at scarcity, darker void at abundance
+                const warmPaper = new THREE.Color(0xf5efe6);  // Warm cream paper
+                const warmVoid = new THREE.Color(0x1a0d0d);   // Warm dark
+                this.scene.background.lerpColors(warmPaper, warmVoid, w);
+                this.scene.fog.color.copy(this.scene.background);
+                // HAZE: more fog at scarcity (intimate), less at abundance
+                this.scene.fog.density = 0.04 - w * 0.025; // 0.04 at scarcity, 0.015 at abundance
+
+                this.bloomPass.strength = 0.3 + w * 1.0; // Some bloom always, more at abundance
+                this.warmthPass.uniforms['amount'].value = 0.6; // Constant warmth
+                this.warmthPass.uniforms['time'].value = time;
+
+                // --- 3. Node Dynamics ---
+                const positions = this.lines.geometry.attributes.position.array;
+                let lineIdx = 0;
+
+                this.nodes.forEach((mesh, i) => {
+                    // Update Video Content
+                    mesh.userData.video.update();
+
+                    // Interpolate Position
+                    const targetPos = new THREE.Vector3().lerpVectors(
+                        mesh.userData.sPos,
+                        mesh.userData.aPos,
+                        this.easeInOutSine(w)
+                    );
+
+                    mesh.position.lerp(targetPos, 0.02); // Slow, dreamy
+
+                    // Face camera
+                    mesh.lookAt(this.camera.position);
+                    mesh.rotation.z = 0;
+
+                    if (mesh.userData.isHero) {
+                        // === HERO: Large at front, fades to background ===
+                        // Uniform scaling - geometry already has correct 16:9 aspect (4.8 x 2.7)
+                        const heroBaseScale = 4;  // Uniform scale
+                        mesh.scale.setScalar(heroBaseScale);
+
+                        // Solid at scarcity (front), fades at abundance (background)
+                        mesh.material.opacity = 1.0 - w * 0.6;  // 1.0 at w=0, 0.4 at w=1
+                        mesh.renderOrder = 1; // BEHIND others now
+                    } else {
+                        // === OTHERS: Come to front at abundance ===
+                        mesh.scale.setScalar(1.0);
+                        // Faint at scarcity, bright at abundance
+                        mesh.material.opacity = 0.1 + w * 0.9;  // 0.1 at w=0, 1.0 at w=1
+                        mesh.renderOrder = 10; // IN FRONT of hero
+                    }
+
+                    // --- 4. Manifold Lines Logic ---
+                    // Find neighbors and draw lines
+                    if (w > 0.3) {
+                        for (let j = i + 1; j < this.nodes.length; j++) {
+                            const neighbor = this.nodes[j];
+                            const dist = mesh.position.distanceTo(neighbor.position);
+
+                            if (dist < CONFIG.connectionDist) {
+                                if (lineIdx < positions.length - 6) {
+                                    positions[lineIdx++] = mesh.position.x;
+                                    positions[lineIdx++] = mesh.position.y;
+                                    positions[lineIdx++] = mesh.position.z;
+
+                                    positions[lineIdx++] = neighbor.position.x;
+                                    positions[lineIdx++] = neighbor.position.y;
+                                    positions[lineIdx++] = neighbor.position.z;
+                                }
+                            }
+                        }
+                    }
+                });
+
+                // Clear remaining lines
+                for (let k = lineIdx; k < positions.length; k++) positions[k] = 0;
+                this.lines.geometry.attributes.position.needsUpdate = true;
+
+                // Line opacity ramps up with weight
+                this.lines.material.opacity = Math.max(0, (w - 0.3) * 0.3);
+
+                // --- 4.5 Phantom Threads Animation ---
+                // The 607 unseen others fade in during abundance
+                if (this.phantoms) {
+                    // Opacity: invisible in scarcity, visible in abundance
+                    this.phantoms.material.opacity = Math.max(0, (w - 0.4) * 0.6);
+                    // Gentle counter-rotation for visual depth
+                    this.phantoms.rotation.y = -time * 0.05;
+                    this.phantoms.rotation.x = Math.sin(time * 0.03) * 0.1;
+                }
+
+                // --- 5. Camera & Group ---
+                // Gentle zoom - closer at scarcity to see hero, further at abundance
+                const camZ = 20 + w * 20;  // 20 at scarcity (close), 40 at abundance
+                this.camera.position.z += (camZ - this.camera.position.z) * 0.015;
+
+                // SLOW ROTATION at abundance (watchable)
+                // No rotation at scarcity, gentle spin at abundance
+                if (w > 0.3) {
+                    this.nodeGroup.rotation.y += 0.0005 * w;  // Very slow, weight-dependent
+                }
+
+                this.composer.render();
+            }
+
+            easeInOutSine(x) {
+                return -(Math.cos(Math.PI * x) - 1) / 2;
+            }
+        }
+
+        new App();
+    </script>
+</body>
+
+</html>

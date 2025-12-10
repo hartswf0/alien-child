@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>THEM 641 // NOOSPHERE UPLINK</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@100;300;400;500&family=Share+Tech+Mono&family=Cormorant+Garamond:ital,wght@1,300&display=swap');
+
+        :root {
+            --holo-warm: #ffaa88;
+            --holo-hot: #ffddbb;
+            --void-cool: #050510;
+            --radio-static: #1a1a2e;
+            --text-main: #e0d0cc;
+            --glass-border: rgba(255, 170, 136, 0.4);
+        }
+
+        body {
+            margin: 0;
+            overflow: hidden;
+            background-color: var(--void-cool);
+            font-family: 'Montserrat', sans-serif;
+            color: var(--text-main);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* UI Overlay Layer */
+        #ui-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 3rem;
+            box-sizing: border-box;
+            background: radial-gradient(circle at center, transparent 30%, rgba(5, 5, 16, 0.7) 100%);
+        }
+
+        /* Header */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            opacity: 0;
+            filter: blur(10px);
+            animation: hazyReveal 4s ease-out 1s forwards;
+            mix-blend-mode: screen;
+        }
+
+        h1 {
+            font-family: 'Share Tech Mono', monospace;
+            font-weight: 400;
+            font-size: 1.4rem;
+            letter-spacing: 0.2em;
+            margin: 0;
+            color: var(--holo-hot);
+            text-transform: uppercase;
+            text-shadow: 0 0 25px rgba(255, 170, 136, 0.8);
+            border-bottom: 1px solid rgba(255, 170, 136, 0.5);
+            padding-bottom: 0.5rem;
+        }
+
+        .subtitle {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-size: 0.9rem;
+            color: var(--holo-warm);
+            opacity: 0.9;
+            margin-top: 0.2rem;
+        }
+
+        .status {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.7rem;
+            opacity: 0.9;
+            text-align: right;
+            color: #ccddff;
+            line-height: 1.6;
+            text-shadow: 0 0 8px rgba(200, 220, 255, 0.5);
+        }
+
+        .status span.warm {
+            color: var(--holo-hot);
+            text-shadow: 0 0 10px var(--holo-warm);
+        }
+
+        /* Bottom Controls */
+        .controls {
+            pointer-events: auto;
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+            justify-content: center;
+            background: rgba(20, 20, 30, 0.6);
+            padding: 1rem 3rem;
+            border-radius: 4px;
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            align-self: center;
+            opacity: 0;
+            filter: blur(5px);
+            animation: hazyReveal 4s ease-out 2s forwards;
+            transition: all 0.5s ease;
+            box-shadow: 0 0 50px rgba(0, 0, 0, 0.6);
+        }
+
+        .controls:hover {
+            border-color: rgba(255, 200, 180, 0.8);
+            box-shadow: 0 0 80px rgba(255, 126, 95, 0.2);
+            background: rgba(30, 30, 40, 0.8);
+        }
+
+        button {
+            background: none;
+            border: none;
+            color: #aab;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            cursor: pointer;
+            opacity: 0.8;
+            transition: all 0.3s ease;
+            position: relative;
+            font-weight: bold;
+        }
+
+        button:hover {
+            opacity: 1;
+            color: var(--holo-hot);
+            text-shadow: 0 0 15px var(--holo-warm);
+        }
+
+        button.active {
+            opacity: 1;
+            color: var(--holo-hot);
+            text-shadow: 0 0 20px var(--holo-warm);
+        }
+
+        button.active::after {
+            content: '▲';
+            font-size: 0.4rem;
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: var(--holo-warm);
+        }
+
+        button.recording {
+            color: #ff5555;
+            text-shadow: 0 0 20px #ff0000;
+            animation: pulseRecord 2s infinite ease-in-out;
+        }
+
+        @keyframes pulseRecord {
+
+            0%,
+            100% {
+                opacity: 0.8;
+            }
+
+            50% {
+                opacity: 1;
+                text-shadow: 0 0 30px #ff0000;
+            }
+        }
+
+        /* Loading Screen */
+        #intro-layer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #050510;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 2.5s ease-in-out;
+        }
+
+        .intro-text {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-weight: 300;
+            letter-spacing: 0.1em;
+            color: var(--holo-hot);
+            font-size: 2.5rem;
+            opacity: 0;
+            filter: blur(15px);
+            animation: hologramBoot 5s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+            text-shadow: 0 0 40px var(--holo-warm);
+        }
+
+        .intro-sub {
+            margin-top: 1.5rem;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.9rem;
+            color: #889;
+            opacity: 0;
+            letter-spacing: 0.3em;
+            animation: hologramBootSub 5s cubic-bezier(0.2, 0.8, 0.2, 1) 0.5s forwards;
+        }
+
+        @keyframes hologramBoot {
+            0% {
+                opacity: 0;
+                filter: blur(30px);
+                transform: scale(0.9);
+            }
+
+            20% {
+                opacity: 0.6;
+                filter: blur(8px);
+            }
+
+            50% {
+                opacity: 1;
+                filter: blur(0px);
+                transform: scale(1);
+                text-shadow: 0 0 60px var(--holo-warm);
+            }
+
+            80% {
+                opacity: 1;
+                filter: blur(0px);
+            }
+
+            100% {
+                opacity: 0;
+                filter: blur(20px);
+                transform: scale(1.1);
+            }
+        }
+
+        @keyframes hologramBootSub {
+            0% {
+                opacity: 0;
+            }
+
+            50% {
+                opacity: 0.9;
+            }
+
+            100% {
+                opacity: 0;
+            }
+        }
+
+        @keyframes hazyReveal {
+            to {
+                opacity: 1;
+                filter: blur(0);
+                transform: translateY(0);
+            }
+        }
+
+        /* Atmosphere */
+        .static-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 5;
+            opacity: 0.06;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+            mix-blend-mode: overlay;
+        }
+
+        .vignette {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 6;
+            background: radial-gradient(circle, transparent 50%, rgba(5, 5, 16, 0.8) 100%);
+        }
+    </style>
+    <!-- Import Three.js -->
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+                "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+            }
+        }
+    </script>
+</head>
+
+<body>
+
+    <div class="static-overlay"></div>
+    <div class="vignette"></div>
+
+    <div id="intro-layer">
+        <div class="intro-text">"Where does the thought end... and I begin?"</div>
+        <div class="intro-sub">ESTABLISHING VISUAL UPLINK</div>
+    </div>
+
+    <div id="ui-layer">
+        <header>
+            <div>
+                <h1>THEM 641</h1>
+                <div class="subtitle">Visual Cortex // High Fidelity Mode</div>
+            </div>
+            <div class="status">
+                <span>SIGNAL: <span class="warm">STRONG</span></span>
+                <span>NODES: 34 VISIBLE</span>
+                <span id="coherence">COHERENCE: 100.0%</span>
+            </div>
+        </header>
+
+        <div class="controls">
+            <button class="active" id="btn-lattice">Voronoi</button>
+            <button id="btn-drift">Float</button>
+            <button id="btn-breath">Breath</button>
+            <button id="btn-record">Capture</button>
+        </div>
+    </div>
+
+    <div id="canvas-container"></div>
+
+    <script type="module">
+        import * as THREE from 'three';
+        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+        import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+        import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+        import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+        import { FilmPass } from 'three/addons/postprocessing/FilmPass.js';
+        import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+
+        const CONFIG = {
+            videoCount: 34,
+            sphereRadius: 16,
+            cellSize: 7.0,          // BIGGER cells for fuller coverage
+            bgColor: 0x050510,
+            bloomStrength: 0.18,
+            bloomRadius: 0.35,
+            bloomThreshold: 0.5,
+            connectionDist: 5.0
+        };
+
+        let currentMode = 'voronoi'; // voronoi, float
+
+        // --- Soft Feathered Edge Alpha Map ---
+        function createSoftEdgeAlpha() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 256;
+            canvas.height = 256;
+            const ctx = canvas.getContext('2d');
+
+            // Black background (transparent)
+            ctx.fillStyle = '#000';
+            ctx.fillRect(0, 0, 256, 256);
+
+            // Soft radial gradient with noise-like falloff
+            const cx = 128, cy = 128;
+            const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, 128);
+            grad.addColorStop(0, 'rgba(255,255,255,1)');
+            grad.addColorStop(0.5, 'rgba(255,255,255,1)');
+            grad.addColorStop(0.7, 'rgba(255,255,255,0.8)');
+            grad.addColorStop(0.85, 'rgba(255,255,255,0.4)');
+            grad.addColorStop(0.95, 'rgba(255,255,255,0.1)');
+            grad.addColorStop(1, 'rgba(0,0,0,0)');
+
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, 256, 256);
+
+            // Add noise dithering at edges
+            const imageData = ctx.getImageData(0, 0, 256, 256);
+            const data = imageData.data;
+            for (let i = 0; i < data.length; i += 4) {
+                const x = (i / 4) % 256;
+                const y = Math.floor((i / 4) / 256);
+                const dist = Math.sqrt((x - 128) ** 2 + (y - 128) ** 2) / 128;
+                if (dist > 0.6) {
+                    // Add noise near edges
+                    const noise = (Math.random() - 0.5) * 60;
+                    data[i + 3] = Math.max(0, Math.min(255, data[i + 3] + noise));
+                }
+            }
+            ctx.putImageData(imageData, 0, 0);
+
+            return new THREE.CanvasTexture(canvas);
+        }
+
+        // --- Video Feed System (Real Video Files) ---
+        const VIDEO_FILES = [
+            'rotated/ALIEN WORLD-01 - PrPrompt 1 A surrea.mp4',
+            'rotated/ALIEN WORLD-02 - Prompt 1 A serene s.mp4',
+            'rotated/ALIEN WORLD-03 - Prompt 6 Appalachia.mp4',
+            'rotated/ALIEN WORLD-04 - Prompt 3 Lantern li.mp4',
+            'rotated/ALIEN WORLD-05 - sky A so.mp4',
+            'rotated/ALIEN WORLD-06 - Architecture 1 Digi.mp4',
+            'rotated/ALIEN WORLD-07 - sky A so.mp4',
+            'rotated/ALIEN WORLD-08 - Ink and watercolor .mp4',
+            'rotated/ALIEN WORLD-09 - title Anci.mp4',
+            'rotated/ALIEN WORLD-10 - Prompt 7 A peaceful.mp4',
+            'rotated/ALIEN WORLD-11 - style .mp4',
+            'rotated/ALIEN WORLD-12 - Prompt 4 Ethiopian .mp4',
+            'rotated/ALIEN WORLD-13 - A luminous hexagonal.mp4',
+            'rotated/ALIEN WORLD-14 - Prompt 1 An elderly.mp4',
+            'rotated/ALIEN WORLD-15 - Ink and watercolor .mp4',
+            'rotated/ALIEN WORLD-16 - Here are five compr.mp4',
+            'rotated/ALIEN WORLD-17 - ScalabilityLarger.mp4',
+            'rotated/ALIEN WORLD-18 - Prompt 2 Palestinia.mp4',
+            'rotated/ALIEN WORLD-19 - Ink and watercolor .mp4',
+            'rotated/ALIEN WORLD-20 - Prompt 3 In a dim, .mp4',
+            'rotated/ALIEN WORLD-21 - emotion .mp4',
+            'rotated/ALIEN WORLD-22 - title Futu.mp4',
+            'rotated/ALIEN WORLD-23 - Prompt 2 Palestinia.mp4',
+            'rotated/ALIEN WORLD-24 - style In.mp4',
+            'rotated/ALIEN WORLD-25 - title Anci.mp4',
+            'rotated/ALIEN WORLD-26 - Architecture 2 Surr.mp4',
+            'rotated/ALIEN WORLD-27 - Prompt 5 A softly l.mp4',
+            'rotated/ALIEN WORLD-28 - Prompt 3 Chinese Ca.mp4',
+            'rotated/ALIEN WORLD-29 - Prompt 5 In a tranq.mp4',
+            'rotated/ALIEN WORLD-30 - Ink and watercolor .mp4',
+            'rotated/ALIEN WORLD-31 - Truncated icosahedro.mp4',
+            'rotated/ALIEN WORLD-32 - title Futu.mp4',
+            'rotated/ALIEN WORLD-33 - Ink and watercolor .mp4',
+            'rotated/ALIEN WORLD-34 - Key points about thi.mp4'
+        ];
+
+        class VideoFeedSystem {
+            constructor(count) {
+                this.feeds = [];
+                this.videosReady = 0;
+                for (let i = 0; i < Math.min(count, VIDEO_FILES.length); i++) {
+                    this.feeds.push(this.createFeed(i));
+                }
+            }
+
+            createFeed(index) {
+                const video = document.createElement('video');
+                video.src = VIDEO_FILES[index % VIDEO_FILES.length];
+                video.crossOrigin = 'anonymous';
+                video.loop = true;
+                video.muted = true;
+                video.playsInline = true;
+                video.preload = 'auto';
+
+                video.addEventListener('canplaythrough', () => {
+                    video.play().catch(e => console.log('Autoplay blocked for video', index));
+                    this.videosReady++;
+                });
+
+                video.load();
+
+                const texture = new THREE.VideoTexture(video);
+                texture.minFilter = THREE.LinearFilter;
+                texture.magFilter = THREE.LinearFilter;
+                texture.format = THREE.RGBAFormat;
+
+                return { video, texture, index };
+            }
+
+            update(time) {
+                this.feeds.forEach(feed => {
+                    if (feed.video.readyState >= 2) {
+                        feed.texture.needsUpdate = true;
+                    }
+                });
+            }
+
+            playAll() {
+                this.feeds.forEach(feed => feed.video.play().catch(e => { }));
+            }
+
+            pauseAll() {
+                this.feeds.forEach(feed => feed.video.pause());
+            }
+        }
+
+        class App {
+            constructor() {
+                this.container = document.getElementById('canvas-container');
+                this.clock = new THREE.Clock();
+                this.mouse = new THREE.Vector2();
+
+                this.initScene();
+                this.initContent();
+                this.initAtmosphere();
+                this.initPostProcessing();
+                this.addEvents();
+
+                this.animate();
+
+                setTimeout(() => {
+                    document.getElementById('intro-layer').style.opacity = 0;
+                    setTimeout(() => document.getElementById('intro-layer').remove(), 3000);
+                }, 3500);
+            }
+
+            initScene() {
+                this.scene = new THREE.Scene();
+                this.scene.background = new THREE.Color(CONFIG.bgColor);
+                // Reduced Fog density for clarity
+                this.scene.fog = new THREE.FogExp2(CONFIG.bgColor, 0.015);
+
+                this.camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+                this.camera.position.set(0, 0, 42);
+
+                this.renderer = new THREE.WebGLRenderer({ antialias: true });
+                this.renderer.setSize(window.innerWidth, window.innerHeight);
+                this.container.appendChild(this.renderer.domElement);
+
+                this.controls = new OrbitControls(this.camera, this.renderer.domElement);
+                this.controls.enableDamping = true;
+                this.controls.dampingFactor = 0.03;
+                this.controls.autoRotate = true;
+                this.controls.autoRotateSpeed = 0.15;
+                this.controls.enableZoom = true; // Enabled zoom so user can inspect
+
+                // Lighting
+                const ambient = new THREE.AmbientLight(0xffccaa, 0.3);
+                this.scene.add(ambient);
+
+                // Rim light for dimension
+                const rimLight = new THREE.DirectionalLight(0x4455ff, 0.8);
+                rimLight.position.set(-20, 10, -20);
+                this.scene.add(rimLight);
+            }
+
+            initContent() {
+                this.feedSystem = new VideoFeedSystem(CONFIG.videoCount);
+                this.screensGroup = new THREE.Group();
+                this.scene.add(this.screensGroup);
+                this.connectionsGroup = new THREE.Group();
+                this.scene.add(this.connectionsGroup);
+
+                // === CENTRAL SOURCE VIDEO ===
+                // Original Her clip in the center as the "source"
+                const centerVideo = document.createElement('video');
+                centerVideo.src = 'Cropped - Her 2013 - Video Game Scene.mp4';
+                centerVideo.crossOrigin = 'anonymous';
+                centerVideo.loop = true;
+                centerVideo.muted = true;
+                centerVideo.playsInline = true;
+                centerVideo.preload = 'auto';
+                centerVideo.addEventListener('canplaythrough', () => centerVideo.play());
+                centerVideo.load();
+
+                const centerTexture = new THREE.VideoTexture(centerVideo);
+                centerTexture.minFilter = THREE.LinearFilter;
+                centerTexture.magFilter = THREE.LinearFilter;
+
+                const centerMaterial = new THREE.SpriteMaterial({
+                    map: centerTexture,
+                    transparent: false
+                });
+                const centerSprite = new THREE.Sprite(centerMaterial);
+                centerSprite.scale.set(8, 4.5, 1); // 16:9 aspect ratio
+                centerSprite.position.set(0, 0, 0);
+                this.scene.add(centerSprite);
+                this.centerSprite = centerSprite;
+                this.centerTexture = centerTexture;
+
+                const alphaMap = createSoftEdgeAlpha();
+                const phi = Math.PI * (3 - Math.sqrt(5)); // Golden angle
+
+                // === FRONT/BACK HEMISPHERE LAYOUT ===
+                // 34 on FRONT (z > 0, visible), copies on BACK (z < 0, behind camera)
+                for (let i = 0; i < CONFIG.videoCount; i++) {
+                    // Fibonacci distribution on FRONT hemisphere (z > 0)
+                    const t = i / (CONFIG.videoCount - 1); // 0 to 1
+                    const y = -0.8 + t * 1.6; // y from -0.8 to 0.8
+                    const radius = Math.sqrt(Math.max(0, 1 - y * y));
+                    const theta = phi * i * 2.5;
+
+                    // FRONT hemisphere (z positive)
+                    const xFront = Math.cos(theta) * radius;
+                    const zFront = Math.abs(Math.sin(theta) * radius); // Force z > 0
+
+                    const posFront = new THREE.Vector3(xFront, y, zFront).normalize().multiplyScalar(CONFIG.sphereRadius);
+                    // BACK hemisphere (z negative) - mirror
+                    const posBack = new THREE.Vector3(xFront, y, -zFront).normalize().multiplyScalar(CONFIG.sphereRadius);
+
+                    // Create FRONT sprite (always visible)
+                    const materialFront = new THREE.SpriteMaterial({
+                        map: this.feedSystem.feeds[i].texture,
+                        alphaMap: alphaMap,
+                        transparent: true,
+                        opacity: 1.0,
+                        blending: THREE.NormalBlending,
+                        depthWrite: false
+                    });
+
+                    const spriteFront = new THREE.Sprite(materialFront);
+                    spriteFront.position.copy(posFront);
+                    spriteFront.scale.set(CONFIG.cellSize, CONFIG.cellSize, 1);
+                    spriteFront.userData = {
+                        basePos: posFront.clone(),
+                        noiseOffset: Math.random() * 100,
+                        pulseSpeed: 0.1 + Math.random() * 0.12,
+                        videoIndex: i,
+                        floatOffset: new THREE.Vector3(
+                            (Math.random() - 0.5) * 0.4,
+                            (Math.random() - 0.5) * 0.4,
+                            (Math.random() - 0.5) * 0.4
+                        )
+                    };
+                    this.screensGroup.add(spriteFront);
+
+                    // Create BACK sprite (hidden behind camera)
+                    const materialBack = new THREE.SpriteMaterial({
+                        map: this.feedSystem.feeds[i].texture,
+                        alphaMap: alphaMap,
+                        transparent: true,
+                        opacity: 1.0,
+                        blending: THREE.NormalBlending,
+                        depthWrite: false
+                    });
+
+                    const spriteBack = new THREE.Sprite(materialBack);
+                    spriteBack.position.copy(posBack);
+                    spriteBack.scale.set(CONFIG.cellSize, CONFIG.cellSize, 1);
+                    spriteBack.userData = {
+                        basePos: posBack.clone(),
+                        noiseOffset: Math.random() * 100,
+                        pulseSpeed: 0.1 + Math.random() * 0.12,
+                        videoIndex: i,
+                        floatOffset: new THREE.Vector3(
+                            (Math.random() - 0.5) * 0.4,
+                            (Math.random() - 0.5) * 0.4,
+                            (Math.random() - 0.5) * 0.4
+                        )
+                    };
+                    this.screensGroup.add(spriteBack);
+                }
+            }
+
+            // Removed createConnections - not needed with dense sprite coverage
+
+
+            initAtmosphere() {
+                const geo = new THREE.BufferGeometry();
+                const pos = [];
+                for (let i = 0; i < 300; i++) {
+                    pos.push((Math.random() - 0.5) * 100, (Math.random() - 0.5) * 100, (Math.random() - 0.5) * 100);
+                }
+                geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+                const mat = new THREE.PointsMaterial({
+                    color: 0xffddbb,
+                    size: 0.3, // Larger particles
+                    transparent: true,
+                    opacity: 0.6,
+                    blending: THREE.AdditiveBlending
+                });
+                this.dust = new THREE.Points(geo, mat);
+                this.scene.add(this.dust);
+            }
+
+            initPostProcessing() {
+                this.composer = new EffectComposer(this.renderer);
+                this.composer.addPass(new RenderPass(this.scene, this.camera));
+
+                const bloom = new UnrealBloomPass(
+                    new THREE.Vector2(window.innerWidth, window.innerHeight),
+                    CONFIG.bloomStrength, CONFIG.bloomRadius, CONFIG.bloomThreshold
+                );
+                this.composer.addPass(bloom);
+
+                // RGB Shift (Subtle)
+                const rgbShiftFrag = `
+                    uniform sampler2D tDiffuse;
+                    uniform float amount;
+                    uniform float angle;
+                    varying vec2 vUv;
+                    void main() {
+                        vec2 offset = amount * vec2( cos(angle), sin(angle));
+                        vec4 cr = texture2D(tDiffuse, vUv + offset);
+                        vec4 cga = texture2D(tDiffuse, vUv);
+                        vec4 cb = texture2D(tDiffuse, vUv - offset);
+                        gl_FragColor = vec4(cr.r, cga.g, cb.b, cga.a);
+                    }
+                `;
+                const rgbShiftVert = `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }`;
+                const rgbShift = new ShaderPass({
+                    uniforms: {
+                        tDiffuse: { value: null },
+                        amount: { value: 0.001 },
+                        angle: { value: 0.0 }
+                    },
+                    vertexShader: rgbShiftVert,
+                    fragmentShader: rgbShiftFrag
+                });
+                this.composer.addPass(rgbShift);
+
+                const film = new FilmPass(0.35, 0.05, 648, false);
+                this.composer.addPass(film);
+            }
+
+            addEvents() {
+                window.addEventListener('resize', () => {
+                    this.camera.aspect = window.innerWidth / window.innerHeight;
+                    this.camera.updateProjectionMatrix();
+                    this.renderer.setSize(window.innerWidth, window.innerHeight);
+                    this.composer.setSize(window.innerWidth, window.innerHeight);
+                });
+
+                document.addEventListener('wheel', (e) => {
+                    this.screensGroup.rotation.y += e.deltaY * 0.0001;
+                    this.connectionsGroup.rotation.y += e.deltaY * 0.0001;
+                });
+
+                // Voronoi mode: tight lattice
+                document.getElementById('btn-lattice').onclick = () => {
+                    currentMode = 'voronoi';
+                    document.querySelectorAll('.controls button').forEach(b => b.classList.remove('active'));
+                    document.getElementById('btn-lattice').classList.add('active');
+                };
+
+                // Float mode: drifting positions
+                document.getElementById('btn-drift').onclick = () => {
+                    currentMode = 'float';
+                    document.querySelectorAll('.controls button').forEach(b => b.classList.remove('active'));
+                    document.getElementById('btn-drift').classList.add('active');
+                };
+
+                // Breath: scale pulse animation
+                document.getElementById('btn-breath').onclick = () => {
+                    this.screensGroup.children.forEach((c, i) => {
+                        setTimeout(() => {
+                            new TWEEN.Tween(c.scale)
+                                .to({ x: CONFIG.cellSize * 1.4, y: CONFIG.cellSize * 1.4 }, 1500)
+                                .yoyo(true).repeat(1)
+                                .easing(k => -(Math.cos(Math.PI * k) - 1) / 2)
+                                .start();
+                        }, i * 30); // Staggered
+                    });
+                };
+
+                // Capture: record video
+                document.getElementById('btn-record').onclick = () => {
+                    const btn = document.getElementById('btn-record');
+                    if (!this.recording) {
+                        const canvas = this.renderer.domElement;
+                        const stream = canvas.captureStream(30);
+                        this.mediaRecorder = new MediaRecorder(stream, { mimeType: 'video/webm; codecs=vp9' });
+                        this.chunks = [];
+                        this.mediaRecorder.ondataavailable = e => { if (e.data.size > 0) this.chunks.push(e.data); };
+                        this.mediaRecorder.onstop = () => {
+                            const blob = new Blob(this.chunks, { type: 'video/webm' });
+                            const url = URL.createObjectURL(blob);
+                            const a = document.createElement('a');
+                            a.href = url;
+                            a.download = `fly-eye-05_${Date.now()}.webm`;
+                            a.click();
+                        };
+                        this.mediaRecorder.start();
+                        this.recording = true;
+                        btn.textContent = '● REC';
+                        btn.style.color = '#ff4444';
+                    } else {
+                        this.mediaRecorder.stop();
+                        this.recording = false;
+                        btn.textContent = 'Capture';
+                        btn.style.color = '';
+                    }
+                };
+            }
+
+            animate() {
+                requestAnimationFrame(this.animate.bind(this));
+                const time = this.clock.getElapsedTime();
+
+                this.feedSystem.update(time);
+                this.controls.update();
+                TWEEN.update();
+
+                this.screensGroup.children.forEach(child => {
+                    if (child.isSprite) {
+                        const ud = child.userData;
+                        // Gentle breathing
+                        const pulse = Math.sin(time * ud.pulseSpeed + ud.noiseOffset) * 0.06;
+                        const scale = CONFIG.cellSize * (1.0 + pulse);
+                        child.scale.set(scale, scale, 1);
+
+                        // Float mode: add drift
+                        if (currentMode === 'float') {
+                            const drift = ud.floatOffset.clone().multiplyScalar(Math.sin(time * 0.5 + ud.noiseOffset) * 2);
+                            child.position.copy(ud.basePos.clone().add(drift));
+                        } else {
+                            child.position.copy(ud.basePos);
+                        }
+                    }
+                });
+
+                this.dust.rotation.y = time * 0.01;
+
+                this.composer.render();
+            }
+        }
+
+        const TWEEN = {
+            tweens: [],
+            add(t) { this.tweens.push(t); },
+            update() {
+                const now = performance.now();
+                this.tweens = this.tweens.filter(t => t.update(now));
+            }
+        };
+
+        TWEEN.Tween = class {
+            constructor(obj) { this.obj = obj; this.startT = 0; this.dur = 1000; this.delayT = 0; this.endVals = {}; this.yoyoBool = false; this.repeatCnt = 0; this.easingFn = k => k; }
+            to(vals, dur) { this.endVals = vals; this.dur = dur; return this; }
+            delay(d) { this.delayT = d; return this; }
+            easing(fn) { this.easingFn = fn; return this; }
+            yoyo(b) { this.yoyoBool = b; return this; }
+            repeat(c) { this.repeatCnt = c; return this; }
+            start() {
+                this.startT = performance.now() + this.delayT;
+                this.startVals = {};
+                for (let k in this.endVals) this.startVals[k] = parseFloat(this.obj[k]);
+                TWEEN.add(this); return this;
+            }
+            update(now) {
+                if (now < this.startT) return true;
+                let p = (now - this.startT) / this.dur;
+                if (p > 1) p = 1;
+                const e = this.easingFn(p);
+                for (let k in this.endVals) this.obj[k] = this.startVals[k] + (this.endVals[k] - this.startVals[k]) * e;
+                if (p === 1) {
+                    if (this.yoyoBool) {
+                        let tmp = this.startVals; this.startVals = this.endVals; this.endVals = tmp;
+                        this.startT = now; this.yoyoBool = false;
+                        return true;
+                    }
+                    return false;
+                }
+                return true;
+            }
+        };
+
+        new App();
+    </script>
+</body>
+
+</html>

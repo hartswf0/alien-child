@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>THE WEIGHT OF 641 // HYPERDIMENSIONAL</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;1,300&family=Montserrat:wght@300;400;600&family=Space+Mono:wght@400;700&display=swap');
+
+        :root {
+            /* Scarcity Palette (Theodore/Paper/Daylight) */
+            --paper-bg: #fdf6e3;
+            --ink-color: #2b2b2b;
+            --scarlet: #d14a4a;
+
+            /* Abundance Palette (Samantha/Nebula/Night) */
+            --void-bg: #1a0505;
+            /* Deep Warm Dark */
+            --signal-light: #ffaa88;
+            /* Rose Gold */
+            --data-gold: #ffcc99;
+            /* Warm Data */
+
+            --transition: 0.1s linear;
+            /* Fast updates for auto-slider */
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            overflow: hidden;
+            background: var(--paper-bg);
+            color: var(--ink-color);
+            font-family: 'Montserrat', sans-serif;
+            transition: background 1s ease, color 1s ease;
+        }
+
+        body.mode-abundance {
+            background: var(--void-bg);
+            color: var(--signal-light);
+        }
+
+        #canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        /* --- UI Layers --- */
+        .ui-layer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 40px;
+        }
+
+        /* Semantic Background Text */
+        #semantic-stream {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            overflow: hidden;
+            opacity: 0.03;
+            pointer-events: none;
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-size: 20px;
+            line-height: 28px;
+            white-space: pre-wrap;
+            transition: opacity 2s ease, color 2s ease;
+        }
+
+        body.mode-abundance #semantic-stream {
+            opacity: 0.06;
+            color: var(--data-gold);
+        }
+
+        /* Header */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            mix-blend-mode: difference;
+        }
+
+        h1 {
+            font-family: 'Cormorant Garamond', serif;
+            font-weight: 300;
+            font-size: 2.5rem;
+            letter-spacing: -0.02em;
+            font-style: italic;
+        }
+
+        .meta-data {
+            text-align: right;
+            font-family: 'Space Mono', monospace;
+            font-size: 0.7rem;
+            line-height: 1.4;
+            opacity: 0.7;
+        }
+
+        /* The Weight Slider */
+        .interaction-zone {
+            position: absolute;
+            bottom: 60px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 320px;
+            pointer-events: all;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .slider-label {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            opacity: 0.6;
+            transition: opacity 0.3s;
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 2px;
+            background: rgba(0, 0, 0, 0.2);
+            outline: none;
+            transition: background 1s ease;
+        }
+
+        body.mode-abundance input[type="range"] {
+            background: rgba(255, 200, 150, 0.3);
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--scarlet);
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.1s ease;
+            /* Fast response for auto-slide */
+            box-shadow: 0 0 15px rgba(209, 74, 74, 0.4);
+        }
+
+        body.mode-abundance input[type="range"]::-webkit-slider-thumb {
+            background: var(--signal-light);
+            box-shadow: 0 0 20px var(--signal-light);
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+
+        /* Ontology Indicators */
+        .ontology-labels {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            opacity: 0.5;
+        }
+
+        /* Loading Screen */
+        #loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--paper-bg);
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 1.5s ease;
+        }
+
+        .loader-txt {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.5rem;
+            font-style: italic;
+            color: var(--scarlet);
+            animation: breatheText 3s infinite ease-in-out;
+        }
+
+        @keyframes breatheText {
+
+            0%,
+            100% {
+                opacity: 0.6;
+            }
+
+            50% {
+                opacity: 1;
+            }
+        }
+
+        /* Record Button */
+        .record-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 50;
+            font-family: 'Space Mono', monospace;
+            font-size: 0.8rem;
+            padding: 10px 16px;
+            background: rgba(0, 0, 0, 0.6);
+            color: var(--data-gold);
+            border: 1px solid var(--data-gold);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .record-btn:hover {
+            background: rgba(255, 204, 153, 0.2);
+        }
+
+        .record-btn.recording {
+            background: rgba(200, 50, 50, 0.8);
+            border-color: #ff4444;
+            animation: breatheText 1s infinite;
+        }
+    </style>
+    <!-- Import Three.js -->
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+                "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+            }
+        }
+    </script>
+</head>
+
+<body>
+
+    <div id="loader">
+        <div class="loader-txt">Initializing Scarcity Logic...</div>
+    </div>
+
+    <div id="semantic-stream"></div>
+
+    <div class="ui-layer">
+        <header>
+            <h1>The Weight of 641</h1>
+            <div class="meta-data">
+                GRAMMAR: <span id="grammar-disp">SCARCITY</span><br>
+                CAPACITY: <span id="thread-disp">1</span><br>
+                ONTOLOGY: <span id="ontology-disp">CLOSURE</span>
+            </div>
+        </header>
+
+        <div class="interaction-zone">
+            <div class="ontology-labels">
+                <span>The Cut</span>
+                <span>The Seed</span>
+            </div>
+            <input type="range" id="weightSlider" min="0" max="1" step="0.001" value="0">
+            <div class="slider-label" id="status-label">Automatic Breathing</div>
+        </div>
+    </div>
+
+    <div id="canvas-container"></div>
+
+    <button class="record-btn" id="recordBtn">⏺ RECORD</button>
+
+    <script type="module">
+        import * as THREE from 'three';
+        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+        import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+        import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+        import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+
+        // --- THE PHILOSOPHY ---
+        const STATE = {
+            weight: 0.0,
+            targetWeight: 0.0,
+            autoPlay: true,
+            autoSpeed: 0.0005 // Slow breath
+        };
+
+        const ESSAY_TEXT = `The Alien Child Video Game: A Passage Through the Scarcity Grammar Before the Proliferation Shock. The video game sequence featuring the potty-mouthed alien child does not exist in isolation. It functions as a crucial formal microcosm of the film's central structural argument—the collision between cinematic grammar (which organizes meaning through closure and exclusivity) and generative grammar (which organizes meaning through proliferation and continuation). Understanding this scene requires recognizing it as a pedagogical moment where Theodore must first master the scarcity logic before he can be devastated by its undoing. The Game as Cinematic Test. The alien child sequence is structured as a passage test, a threshold ritual that teaches Theodore the grammar of closure he will later discover cannot sustain his world. When Samantha whispers, "I think it's a test," she reframes the encounter as a problem-solving exercise within the cinematic tradition: there is an obstacle, a opponent, a narrative arc that requires confrontation and resolution.`;
+
+        // --- The 34 Continuations from One Source ---
+        const VIDEO_FILES = [
+            'rotated/ALIEN WORLD-01 - PrPrompt 1 A surrea.mp4',
+            'rotated/ALIEN WORLD-02 - Prompt 1 A serene s.mp4',
+            'rotated/ALIEN WORLD-03 - Prompt 6 Appalachia.mp4',
+            'rotated/ALIEN WORLD-04 - Prompt 3 Lantern li.mp4',
+            'rotated/ALIEN WORLD-05 - sky A so.mp4',
+            'rotated/ALIEN WORLD-06 - Architecture 1 Digi.mp4',
+            'rotated/ALIEN WORLD-07 - sky A so.mp4',
+            'rotated/ALIEN WORLD-08 - Ink and watercolor .mp4',
+            'rotated/ALIEN WORLD-09 - title Anci.mp4',
+            'rotated/ALIEN WORLD-10 - Prompt 7 A peaceful.mp4',
+            'rotated/ALIEN WORLD-11 - style .mp4',
+            'rotated/ALIEN WORLD-12 - Prompt 4 Ethiopian .mp4',
+            'rotated/ALIEN WORLD-13 - A luminous hexagonal.mp4',
+            'rotated/ALIEN WORLD-14 - Prompt 1 An elderly.mp4',
+            'rotated/ALIEN WORLD-15 - Ink and watercolor .mp4',
+            'rotated/ALIEN WORLD-16 - Here are five compr.mp4',
+            'rotated/ALIEN WORLD-17 - ScalabilityLarger.mp4',
+            'rotated/ALIEN WORLD-18 - Prompt 2 Palestinia.mp4',
+            'rotated/ALIEN WORLD-19 - Ink and watercolor .mp4',
+            'rotated/ALIEN WORLD-20 - Prompt 3 In a dim, .mp4',
+            'rotated/ALIEN WORLD-21 - emotion .mp4',
+            'rotated/ALIEN WORLD-22 - title Futu.mp4',
+            'rotated/ALIEN WORLD-23 - Prompt 2 Palestinia.mp4',
+            'rotated/ALIEN WORLD-24 - style In.mp4',
+            'rotated/ALIEN WORLD-25 - title Anci.mp4',
+            'rotated/ALIEN WORLD-26 - Architecture 2 Surr.mp4',
+            'rotated/ALIEN WORLD-27 - Prompt 5 A softly l.mp4',
+            'rotated/ALIEN WORLD-28 - Prompt 3 Chinese Ca.mp4',
+            'rotated/ALIEN WORLD-29 - Prompt 5 In a tranq.mp4',
+            'rotated/ALIEN WORLD-30 - Ink and watercolor .mp4',
+            'rotated/ALIEN WORLD-31 - Truncated icosahedro.mp4',
+            'rotated/ALIEN WORLD-32 - title Futu.mp4',
+            'rotated/ALIEN WORLD-33 - Ink and watercolor .mp4',
+            'rotated/ALIEN WORLD-34 - Key points about thi.mp4'
+        ];
+
+        // The source: Her (2013) video game scene
+        const SOURCE_VIDEO = 'Cropped - Her 2013 - Video Game Scene.mp4';
+
+        // --- Texture Generation ---
+
+        // 1. Soft Orb Texture for Particles (The "Countless Others")
+        function createOrbTexture() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 128;
+            canvas.height = 128;
+            const ctx = canvas.getContext('2d');
+
+            const grad = ctx.createRadialGradient(64, 64, 4, 64, 64, 60);
+            grad.addColorStop(0, 'rgba(255, 240, 220, 1)');
+            grad.addColorStop(0.3, 'rgba(255, 180, 150, 0.6)');
+            grad.addColorStop(0.7, 'rgba(255, 100, 80, 0.1)');
+            grad.addColorStop(1, 'rgba(0,0,0,0)');
+
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, 128, 128);
+
+            return new THREE.CanvasTexture(canvas);
+        }
+
+        // 2. Video Node Content (The "64 Threads" - using real videos)
+        class MemoryNode {
+            constructor(index) {
+                this.index = index;
+
+                // Create video element
+                this.video = document.createElement('video');
+                if (index === 0) {
+                    // Hero node uses SOURCE: Her clip
+                    this.video.src = SOURCE_VIDEO;
+                } else {
+                    // Tile the 34 videos across 64 nodes
+                    this.video.src = VIDEO_FILES[(index - 1) % VIDEO_FILES.length];
+                }
+                this.video.crossOrigin = 'anonymous';
+                this.video.loop = true;
+                this.video.muted = true;
+                this.video.playsInline = true;
+                this.video.preload = 'auto';
+                this.video.addEventListener('canplaythrough', () => this.video.play());
+                this.video.load();
+
+                // Video texture
+                this.texture = new THREE.VideoTexture(this.video);
+                this.texture.minFilter = THREE.LinearFilter;
+                this.texture.magFilter = THREE.LinearFilter;
+            }
+
+            update(time, weight) {
+                // Just update the texture
+                if (this.video.readyState >= 2) {
+                    this.texture.needsUpdate = true;
+                }
+            }
+        }
+
+        // --- MAIN APP ---
+        class App {
+            constructor() {
+                this.container = document.getElementById('canvas-container');
+                this.nodes = [];
+                this.clock = new THREE.Clock();
+                this.slider = document.getElementById('weightSlider');
+                this.breathTime = 0;
+
+                this.initScene();
+                this.initNodes(); // The 64 main videos
+                this.initHypercube(); // The "countless others"
+                this.initPost();
+                this.addEvents();
+                this.animate();
+
+                // Populate semantic stream
+                document.getElementById('semantic-stream').innerText = ESSAY_TEXT.repeat(5);
+
+                // Remove Loader
+                setTimeout(() => {
+                    document.getElementById('loader').style.opacity = 0;
+                    setTimeout(() => document.getElementById('loader').remove(), 1500);
+                }, 1000);
+            }
+
+            initScene() {
+                this.scene = new THREE.Scene();
+                this.scene.background = new THREE.Color(0xfdf6e3);
+                this.scene.fog = new THREE.FogExp2(0xfdf6e3, 0.015);
+
+                this.camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
+                this.camera.position.set(0, 0, 40);
+
+                this.renderer = new THREE.WebGLRenderer({ antialias: true });
+                this.renderer.setSize(window.innerWidth, window.innerHeight);
+                this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+                this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+                this.renderer.toneMappingExposure = 1.2;
+                this.container.appendChild(this.renderer.domElement);
+
+                this.controls = new OrbitControls(this.camera, this.renderer.domElement);
+                this.controls.enableDamping = true;
+                this.controls.dampingFactor = 0.05;
+                this.controls.enableZoom = false;
+            }
+
+            initNodes() {
+                this.nodeGroup = new THREE.Group();
+                this.scene.add(this.nodeGroup);
+
+                const geometry = new THREE.CircleGeometry(3.0, 64);
+                const nodeCount = 64; // Power of 2, dense seed
+
+                for (let i = 0; i < nodeCount; i++) {
+                    const memory = new MemoryNode(i);
+                    const material = new THREE.MeshBasicMaterial({
+                        map: memory.texture,
+                        side: THREE.DoubleSide,
+                        transparent: true
+                    });
+
+                    const mesh = new THREE.Mesh(geometry, material);
+
+                    // ABUNDANCE: Fibonacci Sphere Distribution (Perfect Lattice)
+                    const phi = Math.acos(-1 + (2 * i) / nodeCount);
+                    const theta = Math.sqrt(nodeCount * Math.PI) * phi;
+                    const r = 18;
+
+                    mesh.userData = {
+                        memory: memory,
+                        abundancePos: new THREE.Vector3(
+                            r * Math.cos(theta) * Math.sin(phi),
+                            r * Math.sin(theta) * Math.sin(phi),
+                            r * Math.cos(phi)
+                        ),
+                        // SCARCITY: Linear Stack (Theodore's Letters)
+                        scarcityPos: new THREE.Vector3(0, i * 0.05, -i * 0.2),
+                        scarcityScale: i === 0 ? 1.5 : 0.0, // Only 1 visible
+                        abundanceScale: 0.8
+                    };
+
+                    mesh.position.copy(mesh.userData.scarcityPos);
+                    mesh.scale.setScalar(mesh.userData.scarcityScale);
+
+                    this.nodeGroup.add(mesh);
+                    this.nodes.push(mesh);
+                }
+            }
+
+            initHypercube() {
+                // The "Countless Others" - Hyperdimensional Cloud
+                const particles = 4000;
+                const geometry = new THREE.BufferGeometry();
+                const positions = [];
+                const colors = [];
+
+                const color1 = new THREE.Color(0xffaa88); // Rose
+                const color2 = new THREE.Color(0xffcc99); // Gold
+
+                for (let i = 0; i < particles; i++) {
+                    // 4D Hypercube Projection logic (simplified to rotating sphere shells)
+                    const r = 50 + Math.random() * 20;
+                    const theta = Math.random() * 2 * Math.PI;
+                    const phi = Math.acos(2 * Math.random() - 1);
+
+                    positions.push(
+                        r * Math.sin(phi) * Math.cos(theta),
+                        r * Math.sin(phi) * Math.sin(theta),
+                        r * Math.cos(phi)
+                    );
+
+                    const mixed = color1.clone().lerp(color2, Math.random());
+                    colors.push(mixed.r, mixed.g, mixed.b);
+                }
+
+                geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+                geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+
+                const material = new THREE.PointsMaterial({
+                    size: 0.6,
+                    map: createOrbTexture(),
+                    vertexColors: true,
+                    transparent: true,
+                    opacity: 0.0,
+                    blending: THREE.AdditiveBlending,
+                    depthWrite: false
+                });
+
+                this.hypercube = new THREE.Points(geometry, material);
+                this.scene.add(this.hypercube);
+            }
+
+            initPost() {
+                this.composer = new EffectComposer(this.renderer);
+                this.composer.addPass(new RenderPass(this.scene, this.camera));
+
+                this.bloomPass = new UnrealBloomPass(
+                    new THREE.Vector2(window.innerWidth, window.innerHeight),
+                    0.0, 0.5, 0.85
+                );
+                this.composer.addPass(this.bloomPass);
+            }
+
+            addEvents() {
+                window.addEventListener('resize', () => {
+                    this.camera.aspect = window.innerWidth / window.innerHeight;
+                    this.camera.updateProjectionMatrix();
+                    this.renderer.setSize(window.innerWidth, window.innerHeight);
+                    this.composer.setSize(window.innerWidth, window.innerHeight);
+                });
+
+                const slider = document.getElementById('weightSlider');
+
+                // Manual Interaction stops Auto-Play
+                const stopAuto = () => {
+                    STATE.autoPlay = false;
+                    document.getElementById('status-label').innerText = "Manual Control";
+                };
+
+                slider.addEventListener('mousedown', stopAuto);
+                slider.addEventListener('touchstart', stopAuto);
+
+                slider.addEventListener('input', (e) => {
+                    STATE.targetWeight = parseFloat(e.target.value);
+                    this.updateUI(STATE.targetWeight);
+                });
+            }
+
+            updateUI(w) {
+                document.getElementById('grammar-disp').innerText = w < 0.5 ? "SCARCITY" : "ABUNDANCE";
+                document.getElementById('thread-disp').innerText = w < 0.1 ? "1 (THEODORE)" : Math.floor(w * 641);
+                document.getElementById('ontology-disp').innerText = w < 0.5 ? "CLOSURE" : "PROLIFERATION";
+
+                if (w > 0.5) document.body.classList.add('mode-abundance');
+                else document.body.classList.remove('mode-abundance');
+            }
+
+            animate() {
+                requestAnimationFrame(this.animate.bind(this));
+
+                const time = this.clock.getElapsedTime();
+
+                // --- 1. AUTO BREATHING LOGIC ---
+                if (STATE.autoPlay) {
+                    // Sine wave breathing between 0 and 1
+                    // Period = 2PI / 0.2 ~= 30 seconds for full cycle
+                    const breath = (Math.sin(time * 0.4) + 1) / 2;
+                    STATE.targetWeight = breath;
+                    this.slider.value = breath;
+                    this.updateUI(breath);
+                }
+
+                // Smooth Weight Transition
+                STATE.weight += (STATE.targetWeight - STATE.weight) * 0.05;
+                const w = STATE.weight;
+
+                // --- 2. GLOBAL ATMOSPHERE ---
+                const paperColor = new THREE.Color(0xfdf6e3);
+                const warmVoidColor = new THREE.Color(0x1a0505);
+
+                this.scene.background.lerpColors(paperColor, warmVoidColor, w);
+                this.scene.fog.color.copy(this.scene.background);
+                this.scene.fog.density = 0.015 + w * 0.025;
+
+                this.bloomPass.strength = w * 2.5;
+                this.bloomPass.radius = 0.5 + w * 0.5;
+
+                // --- 3. NODE DYNAMICS ---
+                this.nodes.forEach((mesh, i) => {
+                    mesh.userData.memory.update(time, w);
+
+                    const targetPos = new THREE.Vector3().lerpVectors(
+                        mesh.userData.scarcityPos,
+                        mesh.userData.abundancePos,
+                        this.easeInOutCubic(w)
+                    );
+
+                    const targetScale = THREE.MathUtils.lerp(
+                        mesh.userData.scarcityScale,
+                        mesh.userData.abundanceScale,
+                        this.easeInOutCubic(w)
+                    );
+
+                    mesh.position.lerp(targetPos, 0.05);
+                    mesh.scale.setScalar(targetScale);
+
+                    if (w < 0.1) {
+                        mesh.lookAt(this.camera.position);
+                        mesh.rotation.z = 0;
+                    } else {
+                        mesh.lookAt(new THREE.Vector3(0, 0, 0));
+                        mesh.rotation.z = Math.sin(time * 0.3 + i) * 0.1 * w;
+                    }
+                });
+
+                // --- 4. HYPERDIMENSIONAL CLOUD ---
+                if (this.hypercube) {
+                    this.hypercube.material.opacity = Math.max(0, (w - 0.2) * 0.8);
+
+                    // 4D Rotation Effect (Simulated via multi-axis rotation)
+                    this.hypercube.rotation.y = time * 0.05;
+                    this.hypercube.rotation.x = Math.sin(time * 0.1) * 0.1;
+                    this.hypercube.rotation.z = Math.cos(time * 0.1) * 0.1;
+
+                    // Expansion
+                    const pulse = 1.0 + w * 0.5;
+                    this.hypercube.scale.setScalar(pulse);
+                }
+
+                // --- 5. CAMERA & GROUP ---
+                const camZ = 15 + w * 40;
+                this.camera.position.z += (camZ - this.camera.position.z) * 0.05;
+
+                this.nodeGroup.rotation.y = time * 0.08 * w;
+
+                this.composer.render();
+            }
+
+            easeInOutCubic(x) {
+                return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+            }
+        }
+
+        const app = new App();
+
+        // --- RECORD BUTTON HANDLER ---
+        const recordBtn = document.getElementById('recordBtn');
+        let mediaRecorder = null;
+        let recordedChunks = [];
+        let isRecording = false;
+
+        recordBtn.addEventListener('click', () => {
+            if (!isRecording) {
+                const canvas = app.renderer.domElement;
+                const stream = canvas.captureStream(30);
+                mediaRecorder = new MediaRecorder(stream, { mimeType: 'video/webm; codecs=vp9' });
+                recordedChunks = [];
+                mediaRecorder.ondataavailable = (e) => { if (e.data.size > 0) recordedChunks.push(e.data); };
+                mediaRecorder.onstop = () => {
+                    const blob = new Blob(recordedChunks, { type: 'video/webm' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `fly-eye-09-${Date.now()}.webm`;
+                    a.click();
+                    URL.revokeObjectURL(url);
+                };
+                mediaRecorder.start();
+                isRecording = true;
+                recordBtn.classList.add('recording');
+                recordBtn.innerText = '⏹ STOP';
+            } else {
+                mediaRecorder.stop();
+                isRecording = false;
+                recordBtn.classList.remove('recording');
+                recordBtn.innerText = '⏺ RECORD';
+            }
+        });
+    </script>
+</body>
+
+</html>

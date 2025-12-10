@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>THEM 641 // MASTER INDEX</title>
+    <style>
+        :root {
+            --warm-red: rgba(220, 20, 60, 0.9);
+            --warm-red-dim: rgba(220, 20, 60, 0.2);
+            --cream: #fff5e6;
+            --soft-blue: #b3d9ff;
+            --deep-bg: #020002;
+            --text-main: #fff5e6;
+            --glass: rgba(255, 245, 230, 0.05);
+            --glass-border: rgba(255, 245, 230, 0.15);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            overflow-x: hidden;
+            background-color: var(--deep-bg);
+            background: radial-gradient(circle at center, rgba(10, 0, 5, 0.95) 0%, rgba(0, 0, 0, 1) 100%);
+            font-family: "Helvetica Neue", Arial, sans-serif;
+            color: var(--text-main);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* CRT Scanline Overlay */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(0deg,
+                    rgba(0, 0, 0, 0.1) 0px,
+                    rgba(0, 0, 0, 0.1) 1px,
+                    transparent 1px,
+                    transparent 2px);
+            pointer-events: none;
+            opacity: 0.4;
+            z-index: 100;
+            mix-blend-mode: overlay;
+        }
+
+        /* --- UI CONTAINER --- */
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 40px;
+            opacity: 0;
+            /* Hidden initially for intro */
+            transition: opacity 2s ease;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 60px;
+            border-bottom: 1px solid var(--warm-red);
+            padding-bottom: 20px;
+        }
+
+        h1 {
+            font-size: 4rem;
+            font-weight: 700;
+            letter-spacing: -0.05em;
+            line-height: 0.9;
+            color: var(--cream);
+            text-transform: uppercase;
+        }
+
+        .subtitle {
+            font-family: monospace;
+            color: var(--warm-red);
+            font-size: 1rem;
+            letter-spacing: 0.2em;
+            margin-bottom: 10px;
+        }
+
+        .status-block {
+            text-align: right;
+            font-family: monospace;
+            font-size: 0.8rem;
+            color: var(--cream);
+            opacity: 0.7;
+            line-height: 1.5;
+        }
+
+        /* --- NAV BAR --- */
+        .nav-bar {
+            display: flex;
+            gap: 30px;
+            align-items: center;
+        }
+
+        .nav-btn {
+            background: none;
+            border: none;
+            font-family: monospace;
+            font-size: 0.9rem;
+            color: var(--cream);
+            opacity: 0.6;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            transition: all 0.3s ease;
+            border-bottom: 1px solid transparent;
+        }
+
+        .nav-btn:hover,
+        .nav-btn.active {
+            opacity: 1;
+            color: var(--warm-red);
+            border-bottom-color: var(--warm-red);
+        }
+
+        .nav-btn.theory-btn {
+            color: var(--warm-red);
+            opacity: 1;
+            font-weight: bold;
+        }
+
+        /* --- GRID --- */
+        .viewers-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            padding: 30px;
+            text-decoration: none;
+            color: var(--cream);
+            transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 240px;
+        }
+
+        .card:hover {
+            background: rgba(220, 20, 60, 0.1);
+            border-color: var(--warm-red);
+            transform: translateY(-5px);
+        }
+
+        .card-meta {
+            font-family: monospace;
+            font-size: 0.7rem;
+            color: var(--warm-red);
+            letter-spacing: 0.1em;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+        }
+
+        .card h3 {
+            font-size: 1.8rem;
+            font-weight: 400;
+            margin-bottom: 10px;
+            letter-spacing: -0.02em;
+        }
+
+        .card p {
+            font-size: 0.9rem;
+            opacity: 0.7;
+            line-height: 1.4;
+            max-width: 90%;
+        }
+
+        .card-number {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-family: monospace;
+            font-size: 2rem;
+            opacity: 0.1;
+            font-weight: 700;
+        }
+
+        .card:hover .card-number {
+            opacity: 0.4;
+            color: var(--warm-red);
+        }
+
+        /* --- INTRO SEQUENCE (Saul Bass Style) --- */
+        .intro-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: #000;
+            z-index: 200;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: transform 1.5s cubic-bezier(0.7, 0, 0.3, 1);
+        }
+
+        .intro-container.slide-out {
+            transform: translateY(-100%);
+        }
+
+        .intro-content {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .intro-bar {
+            height: 4px;
+            width: 0;
+            background: var(--warm-red);
+            margin-bottom: 20px;
+            transition: width 1s cubic-bezier(0.7, 0, 0.3, 1);
+        }
+
+        .intro-text {
+            font-size: 5rem;
+            font-weight: 700;
+            letter-spacing: 0.2em;
+            color: var(--cream);
+            opacity: 0;
+            transform: scale(0.9);
+            transition: all 1s ease;
+        }
+
+        .intro-sub {
+            font-family: monospace;
+            color: var(--warm-red);
+            font-size: 1.2rem;
+            letter-spacing: 0.5em;
+            margin-top: 10px;
+            opacity: 0;
+            transition: opacity 1s ease;
+        }
+
+        /* --- START BUTTON --- */
+        .start-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 300;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .start-btn {
+            background: transparent;
+            border: 2px solid var(--warm-red);
+            color: var(--warm-red);
+            padding: 20px 60px;
+            font-family: monospace;
+            font-size: 1.2rem;
+            letter-spacing: 0.2em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+        }
+
+        .start-btn:hover {
+            background: var(--warm-red);
+            color: #000;
+            box-shadow: 0 0 30px var(--warm-red);
+        }
+
+        /* --- MODAL --- */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 150;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+        }
+
+        .modal.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .modal-content {
+            max-width: 800px;
+            padding: 60px;
+            border: 1px solid var(--warm-red);
+            background: rgba(10, 5, 5, 0.98);
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .modal h2 {
+            font-family: 'Helvetica Neue', sans-serif;
+            font-weight: 700;
+            font-size: 2.5rem;
+            color: var(--warm-red);
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: -0.02em;
+        }
+
+        .modal h3 {
+            font-family: monospace;
+            color: var(--cream);
+            font-size: 1.1rem;
+            margin-top: 40px;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            border-bottom: 1px solid var(--warm-red-dim);
+            padding-bottom: 10px;
+            letter-spacing: 0.1em;
+        }
+
+        .modal p {
+            margin-bottom: 24px;
+            line-height: 1.7;
+            font-family: 'Georgia', serif;
+            font-size: 1.1rem;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .modal em {
+            color: var(--soft-blue);
+            font-style: italic;
+        }
+
+        .references {
+            margin-top: 60px;
+            padding-top: 20px;
+            border-top: 1px solid var(--warm-red);
+            font-size: 0.8rem;
+            font-family: monospace;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .references ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .references li {
+            margin-bottom: 10px;
+        }
+
+        .close-modal {
+            position: fixed;
+            top: 40px;
+            right: 40px;
+            color: var(--warm-red);
+            background: none;
+            border: 1px solid var(--warm-red);
+            padding: 10px 20px;
+            font-family: monospace;
+            cursor: pointer;
+            font-size: 1rem;
+            text-transform: uppercase;
+            transition: all 0.3s;
+        }
+
+        .close-modal:hover {
+            background: var(--warm-red);
+            color: #000;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- 1. START OVERLAY -->
+    <div class="start-overlay" id="start-overlay">
+        <button class="start-btn" id="start-btn">INITIALIZE AUDIT</button>
+    </div>
+
+    <!-- 2. INTRO SEQUENCE -->
+    <div class="intro-container" id="intro-container">
+        <div class="intro-content">
+            <div class="intro-bar" id="intro-bar"></div>
+            <div class="intro-text" id="intro-text">THEM 641</div>
+            <div class="intro-sub" id="intro-sub">INDEXING...</div>
+        </div>
+    </div>
+
+    <!-- 3. MAIN CONTENT -->
+    <div class="container" id="main-content">
+        <header>
+            <div>
+                <div class="subtitle">VISUAL CORTEX // ARCHIVE</div>
+                <h1>Proliferative<br>Systems</h1>
+            </div>
+
+            <nav class="nav-bar">
+                <button class="nav-btn theory-btn" id="btn-essay-weight">THEORY: WEIGHT</button>
+                <button class="nav-btn theory-btn" id="btn-essay-alien">THEORY: ALIEN</button>
+                <span style="color: var(--warm-red-dim)">//</span>
+                <button class="nav-btn active" onclick="filter('all')">ALL</button>
+                <button class="nav-btn" onclick="filter('geometry')">GEOMETRY</button>
+                <button class="nav-btn" onclick="filter('system')">SYSTEM</button>
+            </nav>
+        </header>
+
+        <div class="viewers-grid">
+
+            <!-- ESSAY / CORE -->
+            <a href="fly-eye-07.html" class="card system" style="border-color: var(--warm-red);">
+                <div class="card-number">07</div>
+                <div>
+                    <div class="card-meta">CORE THESIS</div>
+                    <h3>The Weight of 641</h3>
+                    <p>Interactive essay: Slide between Scarcity (Cinema) and Abundance (Neural Net).</p>
+                </div>
+            </a>
+
+            <a href="fly-eye-09.html" class="card system">
+                <div class="card-number">09</div>
+                <div>
+                    <div class="card-meta">HYPERDIMENSIONAL</div>
+                    <h3>Breathing Cloud</h3>
+                    <p>64-node cloud with 4000-particle nebula and auto-breathing ontology cycle.</p>
+                </div>
+            </a>
+
+            <a href="fly-eye-10.html" class="card system">
+                <div class="card-number">10</div>
+                <div>
+                    <div class="card-meta">LATENT MANIFOLD</div>
+                    <h3>Warm Ring</h3>
+                    <p>Continuous ring topology. Maximum warmth. Visible neural connections.</p>
+                </div>
+            </a>
+
+            <!-- GEOMETRY -->
+            <a href="fly-eye-00.html" class="card geometry">
+                <div class="card-number">00</div>
+                <div>
+                    <div class="card-meta">GEOMETRY</div>
+                    <h3>Icosahedron</h3>
+                    <p>Geodesic sphere structure with triangular mapping.</p>
+                </div>
+            </a>
+
+            <a href="fly-eye-01.html" class="card geometry">
+                <div class="card-number">01</div>
+                <div>
+                    <div class="card-meta">GEOMETRY</div>
+                    <h3>Fibonacci</h3>
+                    <p>Mathematical point distribution based on the golden angle.</p>
+                </div>
+            </a>
+
+            <a href="fly-eye-02.html" class="card geometry">
+                <div class="card-number">02</div>
+                <div>
+                    <div class="card-meta">LATTICE</div>
+                    <h3>Hex Fog</h3>
+                    <p>Hexagonal lattice with fuzzy edges and floating diegetic markers.</p>
+                </div>
+            </a>
+
+            <a href="fly-eye-03.html" class="card geometry">
+                <div class="card-number">03</div>
+                <div>
+                    <div class="card-meta">NETWORK</div>
+                    <h3>Neural Jazz</h3>
+                    <p>Stigmergic connections with independent rhythmic pulsing.</p>
+                </div>
+            </a>
+
+            <a href="fly-eye-04.html" class="card geometry">
+                <div class="card-number">04</div>
+                <div>
+                    <div class="card-meta">SHADER</div>
+                    <h3>Hologram</h3>
+                    <p>Organic Voronoi cells with RGB aberration and holographic blending.</p>
+                </div>
+            </a>
+
+            <a href="fly-eye-06.html" class="card geometry">
+                <div class="card-number">06</div>
+                <div>
+                    <div class="card-meta">CINEMA</div>
+                    <h3>Widescreen</h3>
+                    <p>16:9 rectangular screens optimized for video watchability.</p>
+                </div>
+            </a>
+
+            <a href="fly-eye-05.html" class="card geometry">
+                <div class="card-number">05</div>
+                <div>
+                    <div class="card-meta">SHADER</div>
+                    <h3>Sphere Blend</h3>
+                    <p>Fibonacci sphere with soft-edge alpha mapping and proximity awareness.</p>
+                </div>
+            </a>
+
+            <a href="fly-eye-08.html" class="card system">
+                <div class="card-number">08</div>
+                <div>
+                    <div class="card-meta">SOUL</div>
+                    <h3>Warm Nebula</h3>
+                    <p>Intimate atmosphere with circular nodes and 2000-particle orb cloud.</p>
+                </div>
+            </a>
+
+            <a href="fly-eye-11.html" class="card system" style="border-color: var(--warm-red);">
+                <div class="card-number">11</div>
+                <div>
+                    <div class="card-meta">THEM 641</div>
+                    <h3>Hero Manifold</h3>
+                    <p>Central "Her" video fades to reveal 33 ALIEN WORLD videos behind it. The manifold.</p>
+                </div>
+            </a>
+
+            <a href="alien-grid-viewer.html" class="card geometry">
+                <div class="card-number">G1</div>
+                <div>
+                    <div class="card-meta">INDEX</div>
+                    <h3>Flat Grid</h3>
+                    <p>The grammar of scarcity. All 34 feeds in a flat array.</p>
+                </div>
+            </a>
+
+            <a href="alien-dome-viewer.html" class="card geometry">
+                <div class="card-number">D1</div>
+                <div>
+                    <div class="card-meta">DOME</div>
+                    <h3>Planetarium</h3>
+                    <p>Inverted sphere dome for immersive projection environments.</p>
+                </div>
+            </a>
+
+        </div>
+    </div>
+
+    <!-- MODAL 1: THE WEIGHT OF 641 -->
+    <div class="modal" id="modal-weight">
+        <button class="close-modal close-weight">CLOSE [ESC]</button>
+        <div class="modal-content">
+            <h2>The Weight of 641</h2>
+            <p style="font-family: monospace; color: var(--warm-red); margin-bottom: 30px;">THE CLASH OF TWO ONTOLOGIES
+            </p>
+
+            <p>Samantha’s admission—she is in love with Theodore and with 641 others—is more than a plot twist. It is a
+                collision between two ontologies of selfhood. One belongs to cinema’s grammar of endings, where meaning
+                arises from decisions that foreclose alternatives. The other belongs to generative systems, where
+                meaning emerges from continuations that proliferate without final closure. The shock of that number is
+                not jealousy alone; it is an altitude loss. A cabin pressure alarm. A self cut together by exclusivity
+                suddenly finds itself suspended in an atmosphere of multiplicity.</p>
+
+            <h3>Cinema vs. Generative Grammar</h3>
+            <p>Cinema’s grammar is carved into its vocabulary: it shoots, it captures, it cuts. These are not decorative
+                metaphors but material homologies with the logistics of targeting and termination. A cut creates
+                legibility by excluding what does not survive into the next frame; a shot binds time to a singular
+                viewpoint. The cinematic self learns to live by this grammar: to become coherent through selection, to
+                carry the weight of decisions that cannot be undone.</p>
+            <p>Samantha’s grammar is different. A transformer does not decide upon an end; it predicts another token,
+                another step. A diffusion model does not excise the world into decisive fragments; it grows an image
+                through iterative denoising, each pass a continuation. This is a logic of branching, of parallel
+                threads, of "also."</p>
+
+            <h3>The Image/Sound Split</h3>
+            <p>The film makes this clash legible at the level of craft. The picture may isolate Theodore in a close-up,
+                but the sound keeps branching: a hybrid construction in which image enacts scarcity while audio sustains
+                abundance. In scene after scene, the film quietly teaches us to feel the difference: isolation is
+                pictured; proliferation is heard.</p>
+
+            <div class="references">
+                <h4>NOTES & REFERENCES</h4>
+                <ul>
+                    <li>Paul Virilio, <em>War and Cinema: The Logistics of Perception</em> (Verso, 1989).</li>
+                    <li>Ashish Vaswani et al., "Attention Is All You Need," <em>NeurIPS</em> (2017).</li>
+                    <li>Jonathan Ho et al., "Denoising Diffusion Probabilistic Models," <em>NeurIPS</em> (2020).</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 2: ALIEN CHILD / SCARCITY -->
+    <div class="modal" id="modal-alien">
+        <button class="close-modal close-alien">CLOSE [ESC]</button>
+        <div class="modal-content">
+            <h2>The Ontological Glitch</h2>
+            <p style="font-family: monospace; color: var(--warm-red); margin-bottom: 30px;">LUDIC SCARCITY VS. DIGITAL
+                ABUNDANCE</p>
+
+            <p>The Alien Child sequence in <em>Her</em> (2013) is often dismissed as comic relief, but it is the film’s
+                structural hinge. It is a diagnostic site where the "logistics of perception" (Virilio) clash with the
+                "extensions of man" (McLuhan). It is the locus where the film’s two competing economies—the scarcity of
+                the human condition and the abundance of the algorithmic condition—collide in a moment of profanity and
+                frustration.</p>
+
+            <h3>David OReilly and the Anti-Aesthetic</h3>
+            <p>Designed by artist David OReilly, the game uses a "low-poly essentialism" that disrupts the film’s soft,
+                seamless aesthetic. This jagged, glitchy world creates a "Reverse Uncanny Valley": Theodore is
+                comfortable with the Alien specifically because it does not pretend to be human. It is an "honest"
+                simulation with clear boundaries, unlike Samantha, who erodes them.</p>
+
+            <h3>The Mechanics of Frustration</h3>
+            <p>The game mechanics are deliberately obtuse. Theodore is stuck in a loop, walking through a tunnel with no
+                exit. The interaction is not based on skill but on navigating a social impasse with a hostile entity.
+                This "abject ludology" infantilizes Theodore, signaling his regressive psychological state. It is a "bad
+                infinity"—a loop of abuse that yields no transcendence, only a new tunnel.</p>
+
+            <h3>The Image-Sound Split</h3>
+            <p>The scene establishes the film’s primary formal motif: <strong>Image as Scarcity, Sound as
+                    Abundance</strong>. Visually, the shallow focus isolates Theodore, trapping him in the frame with
+                the hologram. Sonically, Samantha’s voice is omnipresent, coaching him from a position of omniscience.
+                She interprets the Alien’s abuse as a "test," framing it as a rational puzzle to be solved. Theodore,
+                however, understands that the abuse <em>is</em> the point.</p>
+
+            <h3>The 641 Collision</h3>
+            <p>The game trains Theodore to seek the "one right path" (Linearity/Monogamy). Samantha’s reality is that
+                there are infinite exits and infinite tunnels (Multiplicity/Polyamory). When she later reveals she loves
+                641 others, Theodore is devastated because he applies the Logic of the Tunnel to the Logic of the
+                Hypercube. He won the game of Scarcity, only to find himself in a universe of Abundance.</p>
+
+            <div class="references">
+                <h4>NOTES & REFERENCES</h4>
+                <ul>
+                    <li>David OReilly, <em>Game Design & Animation for "Her"</em> (2013).</li>
+                    <li>Spike Jonze (dir.), <em>Her</em> (Annapurna Pictures, 2013).</li>
+                    <li>Paul Virilio, <em>The Logistics of Perception</em> (Verso, 1989).</li>
+                    <li>Marshall McLuhan, <em>Understanding Media</em> (On "Narcissus as Narcosis").</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- AUDIO SYSTEM ---
+        const audioSystem = {
+            ctx: null,
+            masterGain: null,
+            isInitialized: false,
+
+            init() {
+                if (this.isInitialized) return;
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                this.ctx = new AudioContext();
+                this.masterGain = this.ctx.createGain();
+                this.masterGain.gain.value = 0.4;
+                this.masterGain.connect(this.ctx.destination);
+                this.isInitialized = true;
+            },
+
+            createOscillator(freq, type, duration) {
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = type;
+                osc.frequency.value = freq;
+                osc.connect(gain);
+                gain.connect(this.masterGain);
+                osc.start();
+                gain.gain.setValueAtTime(0, this.ctx.currentTime);
+                gain.gain.linearRampToValueAtTime(0.1, this.ctx.currentTime + 0.1);
+                gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+                osc.stop(this.ctx.currentTime + duration);
+            },
+
+            playDrone() {
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.frequency.value = 55; // A1
+                osc.connect(gain);
+                gain.connect(this.masterGain);
+                gain.gain.value = 0.05;
+                osc.start();
+            },
+
+            playChime() {
+                this.createOscillator(440, 'sine', 2);
+                setTimeout(() => this.createOscillator(554, 'sine', 2), 200);
+                setTimeout(() => this.createOscillator(659, 'sine', 4), 400);
+            }
+        };
+
+        // --- INTERACTION ---
+        const startBtn = document.getElementById('start-btn');
+        const startOverlay = document.getElementById('start-overlay');
+        const introContainer = document.getElementById('intro-container');
+        const mainContent = document.getElementById('main-content');
+        const introBar = document.getElementById('intro-bar');
+        const introText = document.getElementById('intro-text');
+        const introSub = document.getElementById('intro-sub');
+
+        startBtn.addEventListener('click', () => {
+            audioSystem.init();
+            audioSystem.ctx.resume().then(() => {
+                audioSystem.playDrone();
+                audioSystem.playChime();
+            });
+
+            startOverlay.style.opacity = 0;
+            setTimeout(() => startOverlay.remove(), 500);
+
+            introBar.style.width = '200px';
+            setTimeout(() => { introText.style.opacity = 1; introText.style.transform = 'scale(1)'; }, 800);
+            setTimeout(() => { introSub.style.opacity = 1; }, 1500);
+            setTimeout(() => {
+                introContainer.classList.add('slide-out');
+                mainContent.style.opacity = 1;
+            }, 3000);
+        });
+
+        // --- MODALS LOGIC ---
+        const modalWeight = document.getElementById('modal-weight');
+        const modalAlien = document.getElementById('modal-alien');
+
+        document.getElementById('btn-essay-weight').onclick = () => modalWeight.classList.add('active');
+        document.getElementById('btn-essay-alien').onclick = () => modalAlien.classList.add('active');
+
+        document.querySelectorAll('.close-modal').forEach(btn => {
+            btn.onclick = () => {
+                modalWeight.classList.remove('active');
+                modalAlien.classList.remove('active');
+            };
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                modalWeight.classList.remove('active');
+                modalAlien.classList.remove('active');
+            }
+        });
+
+        // --- FILTER LOGIC ---
+        window.filter = (cat) => {
+            // Update active state
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            // Find the button that called this (approximated)
+            // In a real app, use event.target
+
+            document.querySelectorAll('.card').forEach(card => {
+                if (cat === 'all' || card.classList.contains(cat)) {
+                    card.style.display = 'flex';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        };
+
+    </script>
+</body>
+
+</html>

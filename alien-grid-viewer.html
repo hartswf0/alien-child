@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ALIEN WORLD - Grid Viewer</title>
+    <meta name="description" content="Multi-video grid viewer for Alien World video collection">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;900&family=Rajdhani:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0a0a0f;
+            --bg-panel: #12121a;
+            --accent-cyan: #00f0ff;
+            --accent-magenta: #ff00ff;
+            --accent-purple: #8b5cf6;
+            --text-primary: #e0e0e0;
+            --text-dim: #666;
+            --grid-line: rgba(0, 240, 255, 0.1);
+            --glow-cyan: 0 0 20px rgba(0, 240, 255, 0.4);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            font-family: 'Rajdhani', sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Grid Background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(var(--grid-line) 1px, transparent 1px),
+                linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+            background-size: 50px 50px;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        /* Header */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 70px;
+            background: linear-gradient(180deg, var(--bg-dark) 0%, transparent 100%);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 30px;
+            z-index: 100;
+        }
+
+        .logo {
+            font-family: 'Orbitron', monospace;
+            font-size: 1.5rem;
+            font-weight: 900;
+            background: linear-gradient(90deg, var(--accent-cyan), var(--accent-magenta));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 3px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .btn {
+            background: rgba(0, 240, 255, 0.1);
+            border: 1px solid var(--accent-cyan);
+            color: var(--accent-cyan);
+            padding: 10px 20px;
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn:hover {
+            background: var(--accent-cyan);
+            color: var(--bg-dark);
+            box-shadow: var(--glow-cyan);
+        }
+
+        .btn.active {
+            background: var(--accent-cyan);
+            color: var(--bg-dark);
+        }
+
+        /* Slider */
+        .slider-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .slider-label {
+            font-size: 0.8rem;
+            color: var(--text-dim);
+            text-transform: uppercase;
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 100px;
+            height: 4px;
+            background: rgba(0, 240, 255, 0.2);
+            border-radius: 2px;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 14px;
+            height: 14px;
+            background: var(--accent-cyan);
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: var(--glow-cyan);
+        }
+
+        /* Main Grid Container */
+        .grid-container {
+            padding: 90px 20px 100px;
+            max-width: 100%;
+        }
+
+        .video-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 15px;
+            max-width: 1800px;
+            margin: 0 auto;
+        }
+
+        /* Video Cell */
+        .video-cell {
+            position: relative;
+            aspect-ratio: 9/16;
+            background: var(--bg-panel);
+            border: 1px solid rgba(0, 240, 255, 0.2);
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .video-cell:hover {
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 30px rgba(0, 240, 255, 0.2);
+            transform: scale(1.02);
+        }
+
+        .video-cell video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .video-label {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 10px;
+            background: linear-gradient(transparent, rgba(0, 0, 0, 0.9));
+            font-family: 'Orbitron', monospace;
+            font-size: 0.7rem;
+            color: var(--accent-cyan);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .video-number {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            font-family: 'Orbitron', monospace;
+            font-size: 0.8rem;
+            color: var(--accent-magenta);
+            background: rgba(0, 0, 0, 0.7);
+            padding: 4px 8px;
+        }
+
+        /* Footer Controls */
+        .footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 80px;
+            background: linear-gradient(0deg, var(--bg-dark) 0%, transparent 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            padding: 0 30px;
+            z-index: 100;
+        }
+
+        .status {
+            font-family: 'Orbitron', monospace;
+            font-size: 0.8rem;
+            color: var(--text-dim);
+        }
+
+        .status span {
+            color: var(--accent-cyan);
+        }
+
+        /* Loading State */
+        .loading {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            z-index: 200;
+        }
+
+        .loading.hidden {
+            display: none;
+        }
+
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 3px solid var(--accent-cyan);
+            border-top-color: transparent;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header {
+                padding: 0 15px;
+            }
+
+            .logo {
+                font-size: 1rem;
+            }
+
+            .controls {
+                gap: 8px;
+            }
+
+            .btn {
+                padding: 8px 12px;
+                font-size: 0.75rem;
+            }
+
+            .slider-container {
+                display: none;
+            }
+
+            .video-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="logo">ALIEN WORLD</div>
+        <div class="controls">
+            <button class="btn" id="playAllBtn">▶ Play All</button>
+            <button class="btn" id="pauseAllBtn">⏸ Pause All</button>
+            <button class="btn" id="muteBtn">🔇 Mute</button>
+            <div class="slider-container">
+                <span class="slider-label">Speed</span>
+                <input type="range" id="speedSlider" min="0.25" max="2" step="0.25" value="1">
+            </div>
+        </div>
+    </header>
+
+    <main class="grid-container">
+        <div class="video-grid" id="videoGrid">
+            <!-- Videos loaded dynamically -->
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="status">
+            <span id="videoCount">0</span> videos loaded | 
+            Speed: <span id="speedDisplay">1x</span>
+        </div>
+    </footer>
+
+    <div class="loading" id="loading">
+        <div class="loading-spinner"></div>
+        <p>Loading Alien World...</p>
+    </div>
+
+    <script>
+        // Video file list - will be populated from rotated folder
+        const videoFiles = [];
+        
+        // Dynamically generate video list based on rotated folder
+        async function loadVideoList() {
+            // Since we can't read directory in browser, we'll generate expected names
+            // Based on the 34 videos being processed
+            for (let i = 1; i <= 34; i++) {
+                const padded = String(i).padStart(2, '0');
+                videoFiles.push({
+                    src: `rotated/ALIEN WORLD-${padded}`,
+                    label: `ALIEN WORLD-${padded}`
+                });
+            }
+            return videoFiles;
+        }
+
+        // DOM Elements
+        const videoGrid = document.getElementById('videoGrid');
+        const playAllBtn = document.getElementById('playAllBtn');
+        const pauseAllBtn = document.getElementById('pauseAllBtn');
+        const muteBtn = document.getElementById('muteBtn');
+        const speedSlider = document.getElementById('speedSlider');
+        const speedDisplay = document.getElementById('speedDisplay');
+        const videoCountEl = document.getElementById('videoCount');
+        const loadingEl = document.getElementById('loading');
+
+        let videos = [];
+        let isMuted = true;
+
+        // Create video cells
+        async function initVideos() {
+            await loadVideoList();
+            
+            // Try to find actual video files
+            const actualVideos = await findActualVideos();
+            
+            actualVideos.forEach((video, index) => {
+                const cell = document.createElement('div');
+                cell.className = 'video-cell';
+                
+                const videoEl = document.createElement('video');
+                videoEl.src = video.src;
+                videoEl.loop = true;
+                videoEl.muted = true;
+                videoEl.playsInline = true;
+                videoEl.preload = 'metadata';
+                
+                const number = document.createElement('div');
+                number.className = 'video-number';
+                number.textContent = String(index + 1).padStart(2, '0');
+                
+                const label = document.createElement('div');
+                label.className = 'video-label';
+                label.textContent = video.label;
+                
+                cell.appendChild(videoEl);
+                cell.appendChild(number);
+                cell.appendChild(label);
+                
+                // Click to play/pause individual video
+                cell.addEventListener('click', () => {
+                    if (videoEl.paused) {
+                        videoEl.play();
+                    } else {
+                        videoEl.pause();
+                    }
+                });
+                
+                videoGrid.appendChild(cell);
+                videos.push(videoEl);
+            });
+            
+            videoCountEl.textContent = videos.length;
+            loadingEl.classList.add('hidden');
+        }
+
+        // Try to find actual video files
+        async function findActualVideos() {
+            const found = [];
+            
+            // First try rotated folder
+            for (let i = 1; i <= 34; i++) {
+                const padded = String(i).padStart(2, '0');
+                // Try multiple possible patterns
+                const patterns = [
+                    `rotated/ALIEN WORLD-${padded}`,
+                ];
+                
+                found.push({
+                    src: `rotated/ALIEN WORLD-${padded}.mp4`,
+                    label: `ALIEN WORLD-${padded}`
+                });
+            }
+            
+            // Also add original videos as fallback
+            const originalVideos = [
+                "Gen-3 Alpha Turbo 1066685941, PrPrompt 1 A surrea, M 5.mp4",
+                "Gen-3 Alpha Turbo 1091071164, Prompt 1 A serene s, M 5.mp4",
+                "Gen-3 Alpha Turbo 1177279801, Prompt 6 Appalachia, M 5.mp4",
+                "Gen-3 Alpha Turbo 1522502340, Prompt 3 Lantern li, M 5.mp4",
+                "Gen-3 Alpha Turbo 158795514,         sky A so, M 5.mp4",
+                "Gen-3 Alpha Turbo 1646015562, Architecture 1 Digi, M 5.mp4",
+                "Gen-3 Alpha Turbo 1827177891,         sky A so, M 5.mp4",
+                "Gen-3 Alpha Turbo 1893961880, Ink and watercolor , M 5.mp4",
+                "Gen-3 Alpha Turbo 2309774661,       title Anci, M 5.mp4",
+                "Gen-3 Alpha Turbo 2396629873, Prompt 7 A peaceful, M 5.mp4",
+                "Gen-3 Alpha Turbo 2468567905, ,        style , M 5.mp4",
+                "Gen-3 Alpha Turbo 2484455971, Prompt 4 Ethiopian , M 5.mp4",
+                "Gen-3 Alpha Turbo 2580843171, A luminous hexagonal, M 5.mp4",
+                "Gen-3 Alpha Turbo 2633693043, Prompt 1 An elderly, M 5.mp4",
+                "Gen-3 Alpha Turbo 2754884753, Ink and watercolor , M 5.mp4",
+                "Gen-3 Alpha Turbo 2781935833, Here are five compr, M 5.mp4",
+                "Gen-3 Alpha Turbo 279484355, ScalabilityLarger, M 5.mp4",
+                "Gen-3 Alpha Turbo 2890825640, Prompt 2 Palestinia, M 5.mp4",
+                "Gen-3 Alpha Turbo 2919714500, Ink and watercolor , M 5.mp4",
+                "Gen-3 Alpha Turbo 2955080059, Prompt 3 In a dim, , M 5.mp4",
+                "Gen-3 Alpha Turbo 3051324994,         emotion , M 5.mp4",
+                "Gen-3 Alpha Turbo 3218247020,       title Futu, M 5.mp4",
+                "Gen-3 Alpha Turbo 3220187431, Prompt 2 Palestinia, M 5.mp4",
+                "Gen-3 Alpha Turbo 3252854326,         style In, M 5.mp4",
+                "Gen-3 Alpha Turbo 3487554261,       title Anci, M 5.mp4",
+                "Gen-3 Alpha Turbo 4019352792, Architecture 2 Surr, M 5.mp4",
+                "Gen-3 Alpha Turbo 4022114835, Prompt 5 A softly l, M 5.mp4",
+                "Gen-3 Alpha Turbo 4034065272, Prompt 3 Chinese Ca, M 5.mp4",
+                "Gen-3 Alpha Turbo 441597536, Prompt 5 In a tranq, M 5.mp4",
+                "Gen-3 Alpha Turbo 691796614, Ink and watercolor , M 5.mp4",
+                "Gen-3 Alpha Turbo 69897174, Truncated icosahedro, M 5.mp4",
+                "Gen-3 Alpha Turbo 751806340,       title Futu, M 5.mp4",
+                "Gen-3 Alpha Turbo 901585265, Ink and watercolor , M 5.mp4",
+                "Gen-3 Alpha Turbo 956075989, Key points about thi, M 5.mp4"
+            ];
+            
+            // Check if rotated videos exist, if not use originals
+            // We'll return the rotated paths - user can switch to originals if needed
+            return found;
+        }
+
+        // Play all videos
+        function playAll() {
+            videos.forEach(v => v.play());
+        }
+
+        // Pause all videos
+        function pauseAll() {
+            videos.forEach(v => v.pause());
+        }
+
+        // Toggle mute
+        function toggleMute() {
+            isMuted = !isMuted;
+            videos.forEach(v => v.muted = isMuted);
+            muteBtn.textContent = isMuted ? '🔇 Mute' : '🔊 Unmute';
+        }
+
+        // Set playback speed
+        function setSpeed(speed) {
+            videos.forEach(v => v.playbackRate = speed);
+            speedDisplay.textContent = speed + 'x';
+        }
+
+        // Event listeners
+        playAllBtn.addEventListener('click', playAll);
+        pauseAllBtn.addEventListener('click', pauseAll);
+        muteBtn.addEventListener('click', toggleMute);
+        speedSlider.addEventListener('input', (e) => setSpeed(parseFloat(e.target.value)));
+
+        // Init
+        initVideos();
+    </script>
+</body>
+</html>

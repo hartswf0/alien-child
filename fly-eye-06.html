@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>THEM 641 // WIDESCREEN DOME</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@100;300;400&family=Share+Tech+Mono&display=swap');
+
+        :root {
+            --warm: #ff8c69;
+            --warm-dim: #cc7055;
+            --deep-bg: #030308;
+            --text: #e8dcd8;
+        }
+
+        body {
+            margin: 0;
+            overflow: hidden;
+            background-color: var(--deep-bg);
+            font-family: 'Montserrat', sans-serif;
+            color: var(--text);
+        }
+
+        #ui-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 2rem;
+            box-sizing: border-box;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            opacity: 0;
+            animation: fadeIn 2s ease-out 0.5s forwards;
+        }
+
+        h1 {
+            font-family: 'Share Tech Mono', monospace;
+            font-weight: 400;
+            font-size: 1.2rem;
+            letter-spacing: 0.2em;
+            margin: 0;
+            color: var(--warm);
+            text-shadow: 0 0 20px rgba(255, 140, 105, 0.5);
+        }
+
+        .subtitle {
+            font-size: 0.8rem;
+            color: var(--warm-dim);
+            margin-top: 0.3rem;
+            font-style: italic;
+        }
+
+        .source-link {
+            font-size: 0.65rem;
+            color: #556;
+            margin-top: 0.5rem;
+        }
+
+        .status {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.7rem;
+            color: #889;
+            text-align: right;
+            line-height: 1.6;
+        }
+
+        .controls {
+            pointer-events: auto;
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+            justify-content: center;
+            background: rgba(10, 10, 20, 0.6);
+            padding: 1rem 2rem;
+            border-radius: 4px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 140, 105, 0.15);
+            align-self: center;
+            opacity: 0;
+            animation: fadeIn 2s ease-out 1s forwards;
+        }
+
+        button {
+            background: none;
+            border: none;
+            color: #889;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            padding: 0.3rem 0.5rem;
+        }
+
+        button:hover,
+        button.active {
+            color: var(--warm);
+            text-shadow: 0 0 10px var(--warm);
+        }
+
+        .divider {
+            width: 1px;
+            height: 1.2rem;
+            background: rgba(255, 140, 105, 0.2);
+        }
+
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+            }
+        }
+
+        #intro-layer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 2s ease-in-out;
+        }
+
+        .intro-text {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 100;
+            letter-spacing: 0.5em;
+            color: var(--warm);
+            font-size: 1.8rem;
+            opacity: 0;
+            animation: introReveal 4s ease-out forwards;
+        }
+
+        .intro-sub {
+            margin-top: 1rem;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.7rem;
+            color: #556;
+            opacity: 0;
+            letter-spacing: 0.3em;
+            animation: introReveal 4s ease-out 0.5s forwards;
+        }
+
+        @keyframes introReveal {
+            0% {
+                opacity: 0;
+                filter: blur(20px);
+            }
+
+            50% {
+                opacity: 1;
+                filter: blur(0);
+            }
+
+            100% {
+                opacity: 0;
+                filter: blur(10px);
+            }
+        }
+
+        /* Source Video Modal */
+        #source-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 200;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #source-modal.active {
+            display: flex;
+        }
+
+        #source-modal video {
+            max-width: 80%;
+            max-height: 70%;
+            border: 1px solid rgba(255, 140, 105, 0.3);
+        }
+
+        #source-modal .source-info {
+            margin-top: 1rem;
+            text-align: center;
+            max-width: 600px;
+        }
+
+        #source-modal .source-title {
+            font-family: 'Share Tech Mono', monospace;
+            color: var(--warm);
+            font-size: 0.9rem;
+            letter-spacing: 0.1em;
+        }
+
+        #source-modal .source-description {
+            margin-top: 0.5rem;
+            font-size: 0.8rem;
+            color: #889;
+            font-style: italic;
+        }
+
+        #source-modal .close-btn {
+            position: absolute;
+            top: 2rem;
+            right: 2rem;
+            background: none;
+            border: 1px solid rgba(255, 140, 105, 0.5);
+            color: var(--warm);
+            padding: 0.5rem 1rem;
+            cursor: pointer;
+        }
+    </style>
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+                "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+            }
+        }
+    </script>
+</head>
+
+<body>
+    <div id="intro-layer">
+        <div class="intro-text">641 CONTINUATIONS</div>
+        <div class="intro-sub">34 UNIQUE VIEWS FROM ONE SOURCE</div>
+    </div>
+
+    <!-- Source Video Modal -->
+    <div id="source-modal">
+        <button class="close-btn" id="close-source">CLOSE [ESC]</button>
+        <video id="source-video" controls>
+            <source src="Cropped - Her 2013 - Video Game Scene.mp4" type="video/mp4">
+        </video>
+        <div class="source-info">
+            <div class="source-title">SOURCE: Her (2013) — Video Game Scene</div>
+            <div class="source-description">
+                Samantha's admission of 641 simultaneous loves —
+                the collision between cinematic grammar of endings
+                and generative systems' grammar of continuations.
+            </div>
+        </div>
+    </div>
+
+    <div id="ui-layer">
+        <header>
+            <div>
+                <h1>THEM 641</h1>
+                <div class="subtitle">Widescreen Dome // 34 Unique Projections</div>
+                <div class="source-link">Source: Her (2013) — "The Weight of 641"</div>
+            </div>
+            <div class="status">
+                <span>VIEWS: 34 UNIQUE</span><br>
+                <span>ASPECT: 16:9</span><br>
+                <span>DUPLICATES: NONE</span>
+            </div>
+        </header>
+
+        <div class="controls">
+            <button class="active" id="btn-orbit">Orbit</button>
+            <button id="btn-inside">Inside</button>
+            <button id="btn-zoom">Zoom</button>
+            <span class="divider"></span>
+            <button id="btn-source">Source</button>
+            <button id="btn-record">Record</button>
+        </div>
+    </div>
+
+    <div id="canvas-container"></div>
+
+    <script type="module">
+        import * as THREE from 'three';
+        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+        import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+        import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+        import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+
+        const CONFIG = {
+            videoCount: 34,         // Exactly 34 unique videos
+            sphereRadius: 18,
+            screenWidth: 5.5,       // 16:9 aspect ratio
+            screenHeight: 3.09,     // 5.5 / 1.777
+            bgColor: 0x030308,
+            bloomStrength: 0.12,
+            bloomRadius: 0.3,
+            bloomThreshold: 0.55
+        };
+
+        // --- Video Files ---
+        const VIDEO_FILES = [
+            'rotated/ALIEN WORLD-01 - PrPrompt 1 A surrea.mp4',
+            'rotated/ALIEN WORLD-02 - Prompt 1 A serene s.mp4',
+            'rotated/ALIEN WORLD-03 - Prompt 6 Appalachia.mp4',
+            'rotated/ALIEN WORLD-04 - Prompt 3 Lantern li.mp4',
+            'rotated/ALIEN WORLD-05 - sky A so.mp4',
+            'rotated/ALIEN WORLD-06 - Architecture 1 Digi.mp4',
+            'rotated/ALIEN WORLD-07 - sky A so.mp4',
+            'rotated/ALIEN WORLD-08 - Ink and watercolor .mp4',
+            'rotated/ALIEN WORLD-09 - title Anci.mp4',
+            'rotated/ALIEN WORLD-10 - Prompt 7 A peaceful.mp4',
+            'rotated/ALIEN WORLD-11 - style .mp4',
+            'rotated/ALIEN WORLD-12 - Prompt 4 Ethiopian .mp4',
+            'rotated/ALIEN WORLD-13 - A luminous hexagonal.mp4',
+            'rotated/ALIEN WORLD-14 - Prompt 1 An elderly.mp4',
+            'rotated/ALIEN WORLD-15 - Ink and watercolor .mp4',
+            'rotated/ALIEN WORLD-16 - Here are five compr.mp4',
+            'rotated/ALIEN WORLD-17 - ScalabilityLarger.mp4',
+            'rotated/ALIEN WORLD-18 - Prompt 2 Palestinia.mp4',
+            'rotated/ALIEN WORLD-19 - Ink and watercolor .mp4',
+            'rotated/ALIEN WORLD-20 - Prompt 3 In a dim, .mp4',
+            'rotated/ALIEN WORLD-21 - emotion .mp4',
+            'rotated/ALIEN WORLD-22 - title Futu.mp4',
+            'rotated/ALIEN WORLD-23 - Prompt 2 Palestinia.mp4',
+            'rotated/ALIEN WORLD-24 - style In.mp4',
+            'rotated/ALIEN WORLD-25 - title Anci.mp4',
+            'rotated/ALIEN WORLD-26 - Architecture 2 Surr.mp4',
+            'rotated/ALIEN WORLD-27 - Prompt 5 A softly l.mp4',
+            'rotated/ALIEN WORLD-28 - Prompt 3 Chinese Ca.mp4',
+            'rotated/ALIEN WORLD-29 - Prompt 5 In a tranq.mp4',
+            'rotated/ALIEN WORLD-30 - Ink and watercolor .mp4',
+            'rotated/ALIEN WORLD-31 - Truncated icosahedro.mp4',
+            'rotated/ALIEN WORLD-32 - title Futu.mp4',
+            'rotated/ALIEN WORLD-33 - Ink and watercolor .mp4',
+            'rotated/ALIEN WORLD-34 - Key points about thi.mp4'
+        ];
+
+        // Generate subtle hue shift colors for visual variety
+        function getHueShift(index, total) {
+            const hue = (index / total) * 0.15; // Subtle 15% hue range
+            return new THREE.Color().setHSL(0.08 + hue, 0.3, 0.5); // Warm-ish tints
+        }
+
+        class VideoFeedSystem {
+            constructor(count) {
+                this.feeds = [];
+                this.videosReady = 0;
+                for (let i = 0; i < Math.min(count, VIDEO_FILES.length); i++) {
+                    this.feeds.push(this.createFeed(i));
+                }
+            }
+
+            createFeed(index) {
+                const video = document.createElement('video');
+                video.src = VIDEO_FILES[index % VIDEO_FILES.length];
+                video.crossOrigin = 'anonymous';
+                video.loop = true;
+                video.muted = true;
+                video.playsInline = true;
+                video.preload = 'auto';
+
+                video.addEventListener('canplaythrough', () => {
+                    video.play().catch(e => console.log('Autoplay blocked for video', index));
+                    this.videosReady++;
+                });
+
+                video.load();
+
+                const texture = new THREE.VideoTexture(video);
+                texture.minFilter = THREE.LinearFilter;
+                texture.magFilter = THREE.LinearFilter;
+                texture.format = THREE.RGBAFormat;
+
+                return { video, texture, index };
+            }
+
+            update(time) {
+                this.feeds.forEach(feed => {
+                    if (feed.video.readyState >= 2) {
+                        feed.texture.needsUpdate = true;
+                    }
+                });
+            }
+        }
+
+        class App {
+            constructor() {
+                this.container = document.getElementById('canvas-container');
+                this.clock = new THREE.Clock();
+                this.cameraMode = 'orbit';
+
+                this.initScene();
+                this.initContent();
+                this.initPostProcessing();
+                this.addEvents();
+
+                this.animate();
+
+                // Remove intro
+                setTimeout(() => {
+                    document.getElementById('intro-layer').style.opacity = 0;
+                    setTimeout(() => document.getElementById('intro-layer').remove(), 2000);
+                }, 3000);
+            }
+
+            initScene() {
+                this.scene = new THREE.Scene();
+                this.scene.background = new THREE.Color(CONFIG.bgColor);
+                this.scene.fog = new THREE.FogExp2(CONFIG.bgColor, 0.006);
+
+                this.camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 200);
+                this.camera.position.set(0, 5, 32);
+
+                this.renderer = new THREE.WebGLRenderer({ antialias: true });
+                this.renderer.setSize(window.innerWidth, window.innerHeight);
+                this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+                this.container.appendChild(this.renderer.domElement);
+
+                this.controls = new OrbitControls(this.camera, this.renderer.domElement);
+                this.controls.enableDamping = true;
+                this.controls.dampingFactor = 0.05;
+                this.controls.autoRotate = true;
+                this.controls.autoRotateSpeed = 0.15;
+                this.controls.enableZoom = true;
+                this.controls.minDistance = 5;
+                this.controls.maxDistance = 55;
+
+                const ambient = new THREE.AmbientLight(0xffffff, 0.25);
+                this.scene.add(ambient);
+            }
+
+            initContent() {
+                this.feedSystem = new VideoFeedSystem(CONFIG.videoCount);
+                this.screensGroup = new THREE.Group();
+                this.scene.add(this.screensGroup);
+
+                const phi = Math.PI * (3 - Math.sqrt(5)); // Golden angle
+
+                // Create EXACTLY 34 screens — one per unique video
+                for (let i = 0; i < CONFIG.videoCount; i++) {
+                    // Fibonacci sphere distribution
+                    const y = 1 - (i / (CONFIG.videoCount - 1)) * 2;
+                    const radius = Math.sqrt(1 - y * y);
+                    const theta = phi * i * 2.2; // Spread for 34 screens
+
+                    const x = Math.cos(theta) * radius;
+                    const z = Math.sin(theta) * radius;
+
+                    const pos = new THREE.Vector3(x, y, z).multiplyScalar(CONFIG.sphereRadius);
+
+                    // Sprite with subtle unique tint per video
+                    const tint = getHueShift(i, CONFIG.videoCount);
+                    const material = new THREE.SpriteMaterial({
+                        map: this.feedSystem.feeds[i].texture,
+                        color: new THREE.Color(1, 1, 1), // No tint on main layer
+                        transparent: false,
+                        depthWrite: true,
+                        depthTest: true
+                    });
+
+                    const sprite = new THREE.Sprite(material);
+                    sprite.position.copy(pos);
+                    sprite.scale.set(CONFIG.screenWidth, CONFIG.screenHeight, 1);
+
+                    sprite.userData = {
+                        basePos: pos.clone(),
+                        videoIndex: i,
+                        hue: i / CONFIG.videoCount
+                    };
+
+                    this.screensGroup.add(sprite);
+                }
+            }
+
+            initPostProcessing() {
+                this.composer = new EffectComposer(this.renderer);
+                this.composer.addPass(new RenderPass(this.scene, this.camera));
+
+                const bloom = new UnrealBloomPass(
+                    new THREE.Vector2(window.innerWidth, window.innerHeight),
+                    CONFIG.bloomStrength, CONFIG.bloomRadius, CONFIG.bloomThreshold
+                );
+                this.composer.addPass(bloom);
+            }
+
+            addEvents() {
+                window.addEventListener('resize', () => {
+                    this.camera.aspect = window.innerWidth / window.innerHeight;
+                    this.camera.updateProjectionMatrix();
+                    this.renderer.setSize(window.innerWidth, window.innerHeight);
+                    this.composer.setSize(window.innerWidth, window.innerHeight);
+                });
+
+                // Camera mode buttons
+                document.getElementById('btn-orbit').onclick = () => {
+                    this.cameraMode = 'orbit';
+                    this.controls.autoRotate = true;
+                    this.controls.autoRotateSpeed = 0.15;
+                    this.camera.position.set(0, 5, 32);
+                    document.querySelectorAll('.controls button').forEach(b => b.classList.remove('active'));
+                    document.getElementById('btn-orbit').classList.add('active');
+                };
+
+                document.getElementById('btn-inside').onclick = () => {
+                    this.cameraMode = 'inside';
+                    this.controls.autoRotate = true;
+                    this.controls.autoRotateSpeed = 0.3;
+                    this.camera.position.set(0, 0, 0);
+                    document.querySelectorAll('.controls button').forEach(b => b.classList.remove('active'));
+                    document.getElementById('btn-inside').classList.add('active');
+                };
+
+                document.getElementById('btn-zoom').onclick = () => {
+                    this.cameraMode = 'zoom';
+                    this.controls.autoRotate = false;
+                    this.camera.position.set(0, 0, 12);
+                    document.querySelectorAll('.controls button').forEach(b => b.classList.remove('active'));
+                    document.getElementById('btn-zoom').classList.add('active');
+                };
+
+                // Source modal
+                document.getElementById('btn-source').onclick = () => {
+                    document.getElementById('source-modal').classList.add('active');
+                    document.getElementById('source-video').play();
+                };
+
+                document.getElementById('close-source').onclick = () => {
+                    document.getElementById('source-modal').classList.remove('active');
+                    document.getElementById('source-video').pause();
+                };
+
+                document.addEventListener('keydown', e => {
+                    if (e.key === 'Escape') {
+                        document.getElementById('source-modal').classList.remove('active');
+                        document.getElementById('source-video').pause();
+                    }
+                });
+
+                // Record
+                document.getElementById('btn-record').onclick = () => {
+                    const btn = document.getElementById('btn-record');
+                    if (!this.recording) {
+                        const canvas = this.renderer.domElement;
+                        const stream = canvas.captureStream(30);
+                        this.mediaRecorder = new MediaRecorder(stream, { mimeType: 'video/webm; codecs=vp9' });
+                        this.chunks = [];
+                        this.mediaRecorder.ondataavailable = e => { if (e.data.size > 0) this.chunks.push(e.data); };
+                        this.mediaRecorder.onstop = () => {
+                            const blob = new Blob(this.chunks, { type: 'video/webm' });
+                            const url = URL.createObjectURL(blob);
+                            const a = document.createElement('a');
+                            a.href = url;
+                            a.download = `fly-eye-06_${Date.now()}.webm`;
+                            a.click();
+                        };
+                        this.mediaRecorder.start();
+                        this.recording = true;
+                        btn.textContent = '● REC';
+                        btn.style.color = '#ff4444';
+                    } else {
+                        this.mediaRecorder.stop();
+                        this.recording = false;
+                        btn.textContent = 'Record';
+                        btn.style.color = '';
+                    }
+                };
+            }
+
+            animate() {
+                requestAnimationFrame(this.animate.bind(this));
+                const time = this.clock.getElapsedTime();
+
+                this.feedSystem.update(time);
+                this.controls.update();
+
+                // Gentle rotation
+                this.screensGroup.rotation.y = time * 0.015;
+
+                this.composer.render();
+            }
+        }
+
+        new App();
+    </script>
+</body>
+
+</html>
